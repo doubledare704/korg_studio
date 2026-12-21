@@ -13,17 +13,21 @@ interface SynthDefinition {
   readonly id: SynthId;
   readonly label: string;
   readonly tag: string;
+  readonly subtitle: string;
+  readonly accent: string;
   readonly title: string;
   readonly mount: (container: HTMLElement) => MountedSynth;
 }
 
-const SYNTH_STORAGE_KEY = 'korg_studio_active_synth_v1';
+const HOME_TITLE = 'Korg Studio — Analog & Digital Synthesizers';
 
 const SYNTHS: readonly SynthDefinition[] = [
   {
     id: 'arp2600',
     label: 'Korg ARP 2600',
     tag: '4012 / 4072',
+    subtitle: 'Semi-modular analog synthesizer with 3 VCOs, ring mod, S&H, and spring reverb',
+    accent: '#ff7a2b',
     title: 'Korg ARP 2600 — Semi-Modular Web Synthesizer',
     mount: mountArp2600,
   },
@@ -31,106 +35,179 @@ const SYNTHS: readonly SynthDefinition[] = [
     id: 'ms20',
     label: 'Korg MS-20',
     tag: 'K35 / OTA',
+    subtitle: 'Dual-filter semi-modular monosynth with ESP external signal processor',
+    accent: '#ef4444',
     title: 'Korg MS-20 — Semi-Modular Web Synthesizer',
     mount: mountMs20,
   },
-  { id: 'modwave', label: 'Korg modwave', tag: 'WAVETABLE', title: 'modwave-inspired Web Synthesizer', mount: mountModwave },
-  { id: 'opsix', label: 'Korg opsix', tag: 'ALTERED FM', title: 'opsix-inspired Web Synthesizer', mount: mountOpsix },
-  { id: 'wavestate', label: 'Korg wavestate', tag: 'WAVE SEQUENCE', title: 'wavestate-inspired Web Synthesizer', mount: mountWavestate },
+  {
+    id: 'modwave',
+    label: 'Korg modwave',
+    tag: 'WAVETABLE',
+    subtitle: 'Dual wavetable engine with Kaoss Physics and motion sequencing',
+    accent: '#38bdf8',
+    title: 'modwave-inspired Web Synthesizer',
+    mount: mountModwave,
+  },
+  {
+    id: 'opsix',
+    label: 'Korg opsix',
+    tag: 'ALTERED FM',
+    subtitle: 'Six-operator altered FM synthesizer with 40 algorithms and multi-mode filters',
+    accent: '#f59e0b',
+    title: 'opsix-inspired Web Synthesizer',
+    mount: mountOpsix,
+  },
+  {
+    id: 'wavestate',
+    label: 'Korg wavestate',
+    tag: 'WAVE SEQUENCE',
+    subtitle: 'Polyrhythmic wave-sequencing engine with vector blending and stereo FX',
+    accent: '#a78bfa',
+    title: 'wavestate-inspired Web Synthesizer',
+    mount: mountWavestate,
+  },
 ];
 
-function readStoredSynth(): SynthId {
-  try {
-    const raw = localStorage.getItem(SYNTH_STORAGE_KEY);
-    if (SYNTHS.some(s => s.id === raw)) return raw as SynthId;
-  } catch {
-    // Ignore storage restrictions.
+function resolveRouteFromLocation(): SynthId | null {
+  const hashClean = window.location.hash.replace(/^#\/?/, '').replace(/\/+$/, '');
+  if (hashClean && SYNTHS.some((s) => s.id === hashClean)) {
+    return hashClean as SynthId;
   }
-  return 'arp2600';
+  const pathClean = window.location.pathname.replace(/^\/+/, '').replace(/\/+$/, '');
+  if (!window.location.hash && pathClean && SYNTHS.some((s) => s.id === pathClean)) {
+    return pathClean as SynthId;
+  }
+  return null;
 }
 
-function saveStoredSynth(id: SynthId): void {
-  try {
-    localStorage.setItem(SYNTH_STORAGE_KEY, id);
-  } catch {
-    // Ignore storage restrictions.
+function renderHomePage(container: HTMLElement): void {
+  const main = document.createElement('main');
+  main.className = 'studio-home';
+
+  const panel = document.createElement('section');
+  panel.className = 'studio-home__panel';
+  panel.setAttribute('aria-labelledby', 'studio-home-title');
+
+  const stripe = document.createElement('div');
+  stripe.className = 'studio-home__stripe';
+  stripe.setAttribute('aria-hidden', 'true');
+
+  const header = document.createElement('header');
+  header.className = 'studio-home__header';
+
+  const brandRow = document.createElement('div');
+  brandRow.className = 'studio-home__brand-row';
+  const dot = document.createElement('span');
+  dot.className = 'studio-home__led';
+  dot.setAttribute('aria-hidden', 'true');
+  const wordmark = document.createElement('span');
+  wordmark.className = 'studio-home__wordmark';
+  wordmark.textContent = 'KORG';
+  const title = document.createElement('h1');
+  title.id = 'studio-home-title';
+  title.className = 'studio-home__title';
+  title.textContent = 'STUDIO';
+  brandRow.append(dot, wordmark, title);
+
+  const desc = document.createElement('p');
+  desc.className = 'studio-home__subtitle';
+  desc.textContent = 'Select a synthesizer to launch its full dedicated workstation.';
+
+  header.append(brandRow, desc);
+
+  const nav = document.createElement('nav');
+  nav.className = 'studio-home__grid';
+  nav.setAttribute('aria-label', 'Choose synthesizer');
+
+  for (const def of SYNTHS) {
+    const link = document.createElement('a');
+    link.className = 'studio-synth-btn';
+    link.href = `#/${def.id}`;
+    link.style.setProperty('--synth-accent', def.accent);
+
+    const led = document.createElement('span');
+    led.className = 'studio-synth-btn__led';
+    led.setAttribute('aria-hidden', 'true');
+
+    const body = document.createElement('span');
+    body.className = 'studio-synth-btn__body';
+
+    const top = document.createElement('span');
+    top.className = 'studio-synth-btn__top';
+    const name = document.createElement('span');
+    name.className = 'studio-synth-btn__name';
+    name.textContent = def.label;
+    const tag = document.createElement('span');
+    tag.className = 'studio-synth-btn__tag';
+    tag.textContent = def.tag;
+    top.append(name, tag);
+
+    const sub = document.createElement('span');
+    sub.className = 'studio-synth-btn__sub';
+    sub.textContent = def.subtitle;
+
+    body.append(top, sub);
+
+    const arrow = document.createElement('span');
+    arrow.className = 'studio-synth-btn__arrow';
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = '→';
+
+    link.append(led, body, arrow);
+    nav.appendChild(link);
   }
+
+  panel.append(stripe, header, nav);
+  main.appendChild(panel);
+  container.appendChild(main);
 }
 
 function bootstrapStudio(): void {
   const appRoot = document.getElementById('app');
   if (!appRoot) return;
 
-  const switcher = document.createElement('nav');
-  switcher.className = 'studio-switcher';
-  switcher.setAttribute('aria-label', 'Synthesizer selector');
-
-  const brand = document.createElement('div');
-  brand.className = 'studio-switcher__brand';
-  const dot = document.createElement('span');
-  dot.className = 'studio-switcher__dot';
-  dot.setAttribute('aria-hidden', 'true');
-  const brandText = document.createElement('span');
-  brandText.textContent = 'Korg Analog Studio';
-  brand.append(dot, brandText);
-
-  const tabs = document.createElement('div');
-  tabs.className = 'studio-switcher__tabs';
-  tabs.setAttribute('role', 'group');
-  tabs.setAttribute('aria-label', 'Choose synthesizer');
-
   const host = document.createElement('div');
   host.className = 'studio-host';
+  appRoot.appendChild(host);
 
   let activeId: SynthId | null = null;
   let mounted: MountedSynth | null = null;
-  const tabButtons = new Map<SynthId, HTMLButtonElement>();
 
-  const selectSynth = (id: SynthId): void => {
-    if (activeId === id && mounted) return;
-    const def = SYNTHS.find((s) => s.id === id) ?? SYNTHS[0];
-    if (!def) return;
-
+  const disposeCurrent = (): void => {
     if (mounted) {
       mounted.dispose();
       mounted = null;
     }
     host.innerHTML = '';
+    activeId = null;
+  };
 
+  const renderRoute = (): void => {
+    const nextId = resolveRouteFromLocation();
+
+    if (nextId === null) {
+      disposeCurrent();
+      document.title = HOME_TITLE;
+      delete document.documentElement.dataset.synth;
+      renderHomePage(host);
+      return;
+    }
+
+    if (activeId === nextId && mounted) return;
+
+    const def = SYNTHS.find((s) => s.id === nextId);
+    if (!def) return;
+
+    disposeCurrent();
     activeId = def.id;
     document.title = def.title;
     document.documentElement.dataset.synth = def.id;
-    saveStoredSynth(def.id);
-
-    for (const [btnId, btn] of tabButtons) {
-      btn.setAttribute('aria-pressed', btnId === def.id ? 'true' : 'false');
-    }
-
     mounted = def.mount(host);
   };
 
-  for (const def of SYNTHS) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'studio-switcher__tab';
-    btn.setAttribute('aria-pressed', 'false');
-
-    const label = document.createElement('span');
-    label.textContent = def.label;
-    const tag = document.createElement('span');
-    tag.className = 'studio-switcher__tag';
-    tag.textContent = def.tag;
-
-    btn.append(label, tag);
-    btn.addEventListener('click', () => selectSynth(def.id));
-    tabButtons.set(def.id, btn);
-    tabs.appendChild(btn);
-  }
-
-  switcher.append(brand, tabs);
-  appRoot.append(switcher, host);
-
-  selectSynth(readStoredSynth());
+  window.addEventListener('hashchange', renderRoute);
+  renderRoute();
 }
 
 bootstrapStudio();
