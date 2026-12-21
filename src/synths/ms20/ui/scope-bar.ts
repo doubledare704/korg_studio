@@ -79,7 +79,7 @@ export class Ms20ScopeBar {
     this.root.append(this.screen, meterGroup);
 
     this.resizeObserver = new ResizeObserver(() => {
-      if (!this.disposed) this.renderOnce();
+      if (!this.disposed && !this.root.hidden) this.renderOnce();
     });
     this.resizeObserver.observe(this.screen);
   }

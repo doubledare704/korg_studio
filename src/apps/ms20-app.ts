@@ -126,6 +126,7 @@ export function mountMs20(container: HTMLElement): MountedSynth {
       announcer.announce('All MS-20 notes stopped');
     },
   });
+  keyboard.root.appendChild(scope.root);
 
   // --- Preset Controller ---
   const presets = createPresetController<Ms20Preset>({
@@ -325,7 +326,7 @@ export function mountMs20(container: HTMLElement): MountedSynth {
   rackScroll.appendChild(chassis);
   main.appendChild(rackScroll);
 
-  root.append(topbar, scope.root, presets.infoBar, main, announcer.element, docsDialog, presets.saveDialog);
+  root.append(topbar, presets.infoBar, main, announcer.element, docsDialog, presets.saveDialog);
   container.appendChild(root);
 
   // --- Live Telemetry Wiring ---

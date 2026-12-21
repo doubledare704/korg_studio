@@ -473,6 +473,8 @@
 }
 
 .ms20-root .ms20-scope-screen canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   inline-size: 100%;
   block-size: 100%;
@@ -1484,15 +1486,47 @@
 
 .ms20-root .ms20-keyboard {
   display: grid;
-  grid-template-columns: minmax(290px, 340px) minmax(0, 1fr);
+  grid-template-columns: minmax(280px, 320px) minmax(0, 1fr) minmax(220px, 300px);
+  align-items: stretch;
   gap: var(--ms20-space-3);
-  max-inline-size: 1580px;
-  margin-inline: auto;
+  inline-size: 100%;
   padding: 12px 14px;
   border: 2px solid var(--ms20-border-strong);
   border-radius: var(--ms20-radius-md);
   background: var(--ms20-chassis);
   box-shadow: var(--ms20-chassis-shadow);
+}
+
+.ms20-root .ms20-keyboard:has(> .ms20-scope-bar[hidden]) {
+  grid-template-columns: minmax(280px, 320px) minmax(0, 1fr);
+}
+
+.ms20-root .ms20-keyboard > .ms20-scope-bar {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 0 0 var(--ms20-space-3);
+  background: transparent;
+  border-block-end: 0;
+  border-inline-start: 1px solid var(--ms20-silkscreen-dim);
+  min-inline-size: 0;
+}
+
+.ms20-root .ms20-keyboard > .ms20-scope-bar[hidden] {
+  display: none;
+}
+
+.ms20-root .ms20-keyboard > .ms20-scope-bar .ms20-scope-screen {
+  flex: 1 1 0;
+  block-size: auto;
+  min-block-size: 110px;
+}
+
+.ms20-root .ms20-keyboard > .ms20-scope-bar .ms20-meter-group,
+.ms20-root .ms20-keyboard > .ms20-scope-bar .ms20-meter {
+  inline-size: 100%;
+  min-inline-size: 0;
 }
 
 .ms20-root .ms20-kbd-deck {
@@ -1816,6 +1850,8 @@
   overflow-x: auto;
   display: flex;
   align-items: stretch;
+  min-block-size: 0;
+  block-size: 100%;
   padding: 4px;
   border: 1px solid var(--ms20-border);
   border-radius: var(--ms20-radius-sm);
@@ -1825,11 +1861,13 @@
 .ms20-root .ms20-piano-keys {
   position: relative;
   display: flex;
+  flex: 1 1 auto;
   flex-direction: row;
   align-items: stretch;
   inline-size: 100%;
   min-inline-size: 640px;
-  block-size: 150px;
+  min-block-size: 150px;
+  block-size: 100%;
   user-select: none;
   touch-action: none;
 }
@@ -2212,8 +2250,34 @@
     padding-inline-start: 0;
   }
 
-  .ms20-root .ms20-keyboard {
+  .ms20-root .ms20-keyboard,
+  .ms20-root .ms20-keyboard:has(> .ms20-scope-bar[hidden]) {
     grid-template-columns: 1fr;
+  }
+
+  .ms20-root .ms20-keyboard > .ms20-scope-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: var(--ms20-space-2) 0 0;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--ms20-silkscreen-dim);
+  }
+
+  .ms20-root .ms20-keyboard > .ms20-scope-bar .ms20-scope-screen {
+    flex: none;
+    block-size: 64px;
+    min-block-size: 64px;
+  }
+
+  .ms20-root .ms20-keyboard > .ms20-scope-bar .ms20-meter-group,
+  .ms20-root .ms20-keyboard > .ms20-scope-bar .ms20-meter {
+    inline-size: auto;
+    min-inline-size: 108px;
+  }
+
+  .ms20-root .ms20-piano-keys {
+    block-size: 180px;
   }
 
   .ms20-root .ms20-kbd-deck {
@@ -2238,7 +2302,8 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .ms20-root .ms20-scope-bar {
+  .ms20-root .ms20-scope-bar,
+  .ms20-root .ms20-keyboard > .ms20-scope-bar {
     grid-template-columns: 1fr;
   }
 
