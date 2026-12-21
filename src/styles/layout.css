@@ -224,6 +224,8 @@
 }
 
 .scope-canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   inline-size: 100%;
   block-size: 100%;
@@ -273,6 +275,7 @@
 .scope-legend {
   display: flex;
   justify-content: space-between;
+  gap: 12px;
   font-size: var(--text-2xs);
   color: var(--text-muted);
 }
@@ -1321,7 +1324,7 @@ svg.patch-svg {
  * ---------------------------------------------------------------------------- */
 .keyboard-chassis {
   display: grid;
-  grid-template-columns: minmax(300px, auto) minmax(0, 1fr);
+  grid-template-columns: minmax(300px, auto) minmax(0, max-content) minmax(240px, 1fr);
   gap: var(--space-3);
   align-items: stretch;
   padding: var(--space-2) var(--space-3);
@@ -1329,6 +1332,36 @@ svg.patch-svg {
   border-radius: var(--radius-lg);
   background: var(--bg-keybed);
   box-shadow: var(--shadow-case);
+}
+
+.keyboard-chassis:has(> .scope-bar[hidden]) {
+  grid-template-columns: minmax(300px, auto) minmax(0, 1fr);
+}
+
+.keyboard-chassis > .scope-bar {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 0 0 var(--space-3);
+  background: transparent;
+  border-block-end: 0;
+  border-inline-start: 1px solid var(--border-panel);
+  min-inline-size: 0;
+}
+
+.keyboard-chassis > .scope-bar[hidden] {
+  display: none;
+}
+
+.keyboard-chassis > .scope-bar .scope-screen {
+  flex: 1 1 0;
+  min-block-size: 110px;
+  max-block-size: 165px;
+}
+
+.keyboard-chassis > .scope-bar .scope-stats {
+  min-inline-size: 0;
 }
 
 .kbd-controls {
@@ -1631,6 +1664,31 @@ dialog.docs-dialog::backdrop {
 /* ----------------------------------------------------------------------------
  * Responsive Breakpoints
  * ---------------------------------------------------------------------------- */
+@media (max-width: 1520px) {
+  .keyboard-chassis {
+    grid-template-columns: minmax(300px, auto) minmax(0, 1fr);
+  }
+
+  .keyboard-chassis > .scope-bar {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: var(--space-2) 0 0;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--border-panel);
+  }
+
+  .keyboard-chassis > .scope-bar .scope-screen {
+    block-size: 86px;
+    min-block-size: 86px;
+  }
+
+  .keyboard-chassis > .scope-bar .scope-stats {
+    min-inline-size: 164px;
+  }
+}
+
 @media (max-width: 1120px) {
   .keyboard-chassis {
     grid-template-columns: 1fr;

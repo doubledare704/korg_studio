@@ -119,12 +119,11 @@ export function mountArp2600(container: HTMLElement): MountedSynth {
     },
   });
 
-  // --- Oscilloscope ---
+  // --- Oscilloscope (docked beside virtual keyboard) ---
   const scope = new ScopeCanvas((bufL, bufR) => {
     audio.getScopeData(bufL, bufR);
   });
-  const scopeBar = el('div', 'scope-bar');
-  scopeBar.appendChild(scope.root);
+  keyboard.root.appendChild(scope.root);
 
   // --- Preset Controller ---
   const presets = createPresetController<ArpPreset>({
@@ -289,7 +288,7 @@ export function mountArp2600(container: HTMLElement): MountedSynth {
   scopeToggleBtn.setAttribute('aria-pressed', 'true');
   scopeToggleBtn.addEventListener('click', () => {
     scopeVisible = !scopeVisible;
-    scopeBar.hidden = !scopeVisible;
+    scope.root.hidden = !scopeVisible;
     scopeToggleBtn.setAttribute('aria-pressed', scopeVisible ? 'true' : 'false');
     scope.setActive(scopeVisible && audio.isRunning());
     patchOverlay.refreshLayout();
@@ -323,7 +322,6 @@ export function mountArp2600(container: HTMLElement): MountedSynth {
   const shell = el('div', 'app-shell');
   shell.append(
     topbar,
-    scopeBar,
     presets.infoBar,
     main,
     announcer.element,
