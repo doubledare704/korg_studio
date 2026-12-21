@@ -1,0 +1,3016 @@
+/* ============================================================================
+ * Korg ARP 2600 M Web — Authentic Compact Hardware Stylesheet
+ * Strictly scoped under .arp2600m-root (zero collisions with FS / MS-20 globals).
+ * Contrast verified >= 4.5:1 text, >= 3:1 borders/tracks across all 3 themes.
+ * ============================================================================ */
+
+/* ----------------------------------------------------------------------------
+ * Root Container & Shared Design Tokens
+ * ---------------------------------------------------------------------------- */
+.arp2600m-root {
+  --m2600-font-sans: 'Inter', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --m2600-font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --m2600-text-2xs: 0.625rem;
+  --m2600-text-xs: 0.6875rem;
+  --m2600-text-sm: 0.75rem;
+  --m2600-text-base: 0.875rem;
+  --m2600-text-lg: 1.05rem;
+
+  --m2600-space-1: 0.25rem;
+  --m2600-space-2: 0.5rem;
+  --m2600-space-3: 0.75rem;
+  --m2600-space-4: 1rem;
+
+  --m2600-radius-xs: 2px;
+  --m2600-radius-sm: 4px;
+  --m2600-radius-md: 6px;
+  --m2600-radius-lg: 9px;
+  --m2600-radius-pill: 999px;
+
+  --m2600-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --m2600-dur-fast: 110ms;
+
+  --m2600-fader-col: 46px;
+  --m2600-fader-hit: 24px;
+  --m2600-fader-h: 92px;
+  --m2600-fader-track-w: 4px;
+  --m2600-fader-cap-w: 16px;
+  --m2600-fader-cap-h: 10px;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100%;
+  inline-size: 100%;
+  font-family: var(--m2600-font-sans);
+  font-size: var(--m2600-text-base);
+  line-height: 1.35;
+  color: var(--m2600-text);
+  background: var(--m2600-studio);
+  scrollbar-color: var(--m2600-scroll-thumb) var(--m2600-scroll-track);
+}
+
+.arp2600m-root,
+.arp2600m-root *,
+.arp2600m-root *::before,
+.arp2600m-root *::after {
+  box-sizing: border-box;
+}
+
+.arp2600m-root * {
+  scrollbar-color: var(--m2600-scroll-thumb) var(--m2600-scroll-track);
+}
+
+.arp2600m-root ::selection {
+  background-color: var(--m2600-accent);
+  color: var(--m2600-on-accent);
+}
+
+.arp2600m-root [hidden]:not([hidden='until-found']) {
+  display: none !important;
+}
+
+.arp2600m-root .m2600-sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ----------------------------------------------------------------------------
+ * Theme 1: Classic M Navy (Default — Matches Korg ARP 2600 M Hardware Photo)
+ * #f4f7fc on #262f42 = 12.7:1 | #9bc2f7 on #262f42 = 6.9:1
+ * #8b9cb5 border/track on #262f42 = 4.8:1 | #6d7d96 subtle = 3.2:1
+ * ---------------------------------------------------------------------------- */
+.arp2600m-root,
+.arp2600m-root[data-arp2600m-theme='navy'] {
+  color-scheme: dark;
+
+  --m2600-studio: #0e1219;
+  --m2600-toolbar: #131822;
+  --m2600-tolex: #111317;
+  --m2600-tolex-edge: #2c313b;
+  --m2600-skirt: #0d0f13;
+  --m2600-panel: #262f42;
+  --m2600-panel-alt: #1f2737;
+  --m2600-recess: #151b26;
+  --m2600-control: #2c364b;
+  --m2600-control-hover: #38445e;
+  --m2600-keybed: #0e1116;
+
+  --m2600-text: #f4f7fc;
+  --m2600-text-sec: #c8d2e2;
+  --m2600-text-muted: #a3b2c8;
+  --m2600-accent: #7aa7e8;
+  --m2600-accent-text: #9fc5f8;
+  --m2600-accent-soft: rgb(122 167 232 / 0.18);
+  --m2600-accent-glow: rgb(122 167 232 / 0.45);
+  --m2600-on-accent: #0f1520;
+  --m2600-focus: #a8cdfb;
+
+  --m2600-line: #b4c2d6;
+  --m2600-line-strong: #edf2f9;
+  --m2600-line-dim: #6f809b;
+  --m2600-tick: rgb(237 242 249 / 0.56);
+  --m2600-tick-major: #edf2f9;
+
+  --m2600-groove: #0f141d;
+  --m2600-track: #7f91ad;
+  --m2600-fill: #8db7f2;
+  /* Odyssey-style non-LED slider cap: matte black + crisp white stripe */
+  --m2600-cap: #16181c;
+  --m2600-cap-hi: #343942;
+  --m2600-cap-edge: #6f798a;
+  --m2600-cap-stripe: #f5f7fb;
+
+  --m2600-grille-bg: #1d2433;
+  --m2600-grille-hole: #090c12;
+  --m2600-brand-bg: rgb(20 26 37 / 0.92);
+
+  --m2600-badge-out-bg: #dce6f5;
+  --m2600-badge-out-fg: #141a25;
+  --m2600-badge-in-bg: #151b26;
+  --m2600-badge-in-fg: #eef3fa;
+  --m2600-badge-bi-bg: #7aa7e8;
+  --m2600-badge-bi-fg: #0f1520;
+
+  --m2600-compat: #fcd34d;
+  --m2600-led-off: #2c3547;
+  --m2600-led-amber: #fbbf24;
+  --m2600-led-green: #3dd6c2;
+  --m2600-led-red: #ef4444;
+
+  --m2600-scope-bg: #090d14;
+  --m2600-scope-grid: rgb(122 167 232 / 0.16);
+  --m2600-scope-trace-l: #8bb8f7;
+  --m2600-scope-trace-r: #3dd6c2;
+
+  --m2600-scroll-thumb: #6f809b;
+  --m2600-scroll-track: #131822;
+  --m2600-backdrop: rgb(6 9 14 / 0.78);
+  --m2600-case-shadow: 0 22px 48px rgb(0 0 0 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.08);
+  --m2600-cap-shadow: 0 3px 6px rgb(0 0 0 / 0.72), inset 0 1px 0 rgb(255 255 255 / 0.18);
+  --m2600-knob-skirt-hi: #d8dfe9;
+  --m2600-knob-skirt-lo: #6c7788;
+}
+
+/* ----------------------------------------------------------------------------
+ * Theme 2: Blue Marvin (Heritage ARP 2600 Slate-Blue + Warm Amber)
+ * #f6f8fc on #18355c = 12.0:1 | #fcd34d on #18355c = 9.0:1
+ * #8ea9ce border/track on #18355c = 5.2:1 | #6989b5 subtle = 3.5:1
+ * ---------------------------------------------------------------------------- */
+.arp2600m-root[data-arp2600m-theme='marvin'] {
+  color-scheme: dark;
+
+  --m2600-studio: #0b1422;
+  --m2600-toolbar: #0f1d32;
+  --m2600-tolex: #11161e;
+  --m2600-tolex-edge: #354762;
+  --m2600-skirt: #0a1019;
+  --m2600-panel: #18355c;
+  --m2600-panel-alt: #12294a;
+  --m2600-recess: #0c1d36;
+  --m2600-control: #204270;
+  --m2600-control-hover: #295289;
+  --m2600-keybed: #0b131e;
+
+  --m2600-text: #f6f8fc;
+  --m2600-text-sec: #d4e0f0;
+  --m2600-text-muted: #abc0db;
+  --m2600-accent: #fbbf24;
+  --m2600-accent-text: #fcd34d;
+  --m2600-accent-soft: rgb(251 191 36 / 0.18);
+  --m2600-accent-glow: rgb(251 191 36 / 0.45);
+  --m2600-on-accent: #131c2b;
+  --m2600-focus: #fde68a;
+
+  --m2600-line: #b2c7e2;
+  --m2600-line-strong: #f2f6fc;
+  --m2600-line-dim: #6f8fb8;
+  --m2600-tick: rgb(242 246 252 / 0.58);
+  --m2600-tick-major: #f2f6fc;
+
+  --m2600-groove: #0b1b30;
+  --m2600-track: #88a4c9;
+  --m2600-fill: #fbbf24;
+  --m2600-cap: #13161b;
+  --m2600-cap-hi: #303744;
+  --m2600-cap-edge: #7b94b7;
+  --m2600-cap-stripe: #f9fafc;
+
+  --m2600-grille-bg: #132a4a;
+  --m2600-grille-hole: #071222;
+  --m2600-brand-bg: rgb(14 31 56 / 0.92);
+
+  --m2600-badge-out-bg: #fbbf24;
+  --m2600-badge-out-fg: #121c2c;
+  --m2600-badge-in-bg: #0c1d36;
+  --m2600-badge-in-fg: #f4f7fc;
+  --m2600-badge-bi-bg: #93c5fd;
+  --m2600-badge-bi-fg: #0c1d36;
+
+  --m2600-scope-bg: #060f1c;
+  --m2600-scope-grid: rgb(251 191 36 / 0.16);
+  --m2600-scope-trace-l: #fcd34d;
+  --m2600-scope-trace-r: #5eead4;
+
+  --m2600-scroll-thumb: #6f8fb8;
+  --m2600-scroll-track: #0f1d32;
+}
+
+/* ----------------------------------------------------------------------------
+ * Theme 3: Limited Ivory (Odyssey Rev-1 Inspired Warm White + Burnt Orange)
+ * #181f2a on #ebe6dc = 13.4:1 | #9e3a09 on #ebe6dc = 6.0:1
+ * #b8470e accent on #ebe6dc = 4.8:1 | #626c7d border/track = 4.2:1
+ * ---------------------------------------------------------------------------- */
+.arp2600m-root[data-arp2600m-theme='white'] {
+  color-scheme: light;
+
+  --m2600-studio: #cac4b8;
+  --m2600-toolbar: #e2ddd3;
+  --m2600-tolex: #23262b;
+  --m2600-tolex-edge: #4e5561;
+  --m2600-skirt: #1b1e23;
+  --m2600-panel: #ebe6dc;
+  --m2600-panel-alt: #dfd9cd;
+  --m2600-recess: #d1cabd;
+  --m2600-control: #f6f3ed;
+  --m2600-control-hover: #ffffff;
+  --m2600-keybed: #1e2127;
+
+  --m2600-text: #181f2a;
+  --m2600-text-sec: #2c3543;
+  --m2600-text-muted: #455061;
+  --m2600-accent: #b8470e;
+  --m2600-accent-text: #943608;
+  --m2600-accent-soft: rgb(184 71 14 / 0.14);
+  --m2600-accent-glow: rgb(184 71 14 / 0.35);
+  --m2600-on-accent: #ffffff;
+  --m2600-focus: #9e3a09;
+
+  --m2600-line: #4f5868;
+  --m2600-line-strong: #181f2a;
+  --m2600-line-dim: #737d8e;
+  --m2600-tick: rgb(24 31 42 / 0.56);
+  --m2600-tick-major: #181f2a;
+
+  --m2600-groove: #b9b1a2;
+  --m2600-track: #5b6575;
+  --m2600-fill: #b8470e;
+  --m2600-cap: #1c2026;
+  --m2600-cap-hi: #3a404c;
+  --m2600-cap-edge: #14171c;
+  --m2600-cap-stripe: #f9fafc;
+
+  --m2600-grille-bg: #d9d3c6;
+  --m2600-grille-hole: #3a4048;
+  --m2600-brand-bg: rgb(235 230 220 / 0.94);
+
+  --m2600-badge-out-bg: #181f2a;
+  --m2600-badge-out-fg: #f7f4ee;
+  --m2600-badge-in-bg: #f6f3ed;
+  --m2600-badge-in-fg: #181f2a;
+  --m2600-badge-bi-bg: #b8470e;
+  --m2600-badge-bi-fg: #ffffff;
+
+  --m2600-compat: #9a3412;
+  --m2600-led-off: #9c9588;
+  --m2600-scope-bg: #12171f;
+  --m2600-scope-grid: rgb(235 230 220 / 0.16);
+  --m2600-scope-trace-l: #f97316;
+  --m2600-scope-trace-r: #2dd4bf;
+
+  --m2600-scroll-thumb: #626c7d;
+  --m2600-scroll-track: #d9d3c6;
+  --m2600-case-shadow: 0 22px 48px rgb(0 0 0 / 0.36), inset 0 1px 0 rgb(255 255 255 / 0.14);
+  --m2600-cap-shadow: 0 2px 5px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.2);
+}
+
+/* ----------------------------------------------------------------------------
+ * Top Studio Toolbar (Matches arp2600m-app.ts contract classes)
+ * ---------------------------------------------------------------------------- */
+.arp2600m-root .m2600-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: safe center;
+  gap: var(--m2600-space-2) var(--m2600-space-3);
+  padding: var(--m2600-space-2) var(--m2600-space-4);
+  background: var(--m2600-toolbar);
+  border-block-end: 1px solid var(--m2600-line-dim);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.32);
+}
+
+.arp2600m-root .m2600-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-inline-end: var(--m2600-space-3);
+  border-inline-end: 1px solid var(--m2600-line-dim);
+}
+
+.arp2600m-root .m2600-brand__row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--m2600-space-2);
+}
+
+.arp2600m-root .m2600-brand__korg {
+  font-size: var(--m2600-text-xs);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--m2600-accent-text);
+  text-transform: uppercase;
+}
+
+.arp2600m-root .m2600-brand__title {
+  margin: 0;
+  font-size: var(--m2600-text-lg);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.05;
+  color: var(--m2600-text);
+}
+
+.arp2600m-root .m2600-brand__sub {
+  font-family: var(--m2600-font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  color: var(--m2600-text-muted);
+  text-transform: uppercase;
+}
+
+.arp2600m-root .m2600-topbar__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: safe center;
+  gap: 6px;
+}
+
+.arp2600m-root .m2600-topbar__group--end {
+  margin-inline-start: auto;
+}
+
+.arp2600m-root .m2600-topbar__label {
+  font-size: var(--m2600-text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--m2600-text-muted);
+}
+
+.arp2600m-root .m2600-tb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-block-size: 30px;
+  padding: 4px 10px;
+  border: 1px solid var(--m2600-line-dim);
+  border-radius: var(--m2600-radius-sm);
+  background: var(--m2600-control);
+  color: var(--m2600-text);
+  font-family: inherit;
+  font-size: var(--m2600-text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--m2600-dur-fast) var(--m2600-ease),
+    border-color var(--m2600-dur-fast) var(--m2600-ease);
+}
+
+.arp2600m-root .m2600-tb-btn:hover {
+  background: var(--m2600-control-hover);
+  border-color: var(--m2600-line-strong);
+}
+
+.arp2600m-root .m2600-tb-btn:focus-visible {
+  outline: 2px solid var(--m2600-focus);
+  outline-offset: 2px;
+}
+
+.arp2600m-root .m2600-tb-btn[aria-pressed='true'] {
+  background: var(--m2600-accent-soft);
+  border-color: var(--m2600-accent);
+  color: var(--m2600-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.arp2600m-root .m2600-tb-btn--power {
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  border-color: var(--m2600-line-strong);
+}
+
+.arp2600m-root .m2600-tb-btn--power[aria-pressed='true'] {
+  background: var(--m2600-accent);
+  color: var(--m2600-on-accent);
+  border-color: var(--m2600-line-strong);
+  box-shadow: 0 0 12px var(--m2600-accent-glow);
+  text-decoration: none;
+}
+
+.arp2600m-root .m2600-tb-btn--panic {
+  border-color: #ef4444;
+}
+
+.arp2600m-root .m2600-tb-select {
+  min-block-size: 30px;
+  max-inline-size: 210px;
+  padding: 3px 8px;
+  border: 1px solid var(--m2600-line-dim);
+  border-radius: var(--m2600-radius-sm);
+  background: var(--m2600-recess);
+  color: var(--m2600-text);
+  font-family: inherit;
+  font-size: var(--m2600-text-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.arp2600m-root .m2600-tb-select:focus-visible {
+  outline: 2px solid var(--m2600-focus);
+  outline-offset: 2px;
+}
+
+.arp2600m-root .m2600-cable-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.arp2600m-root .m2600-swatch {
+  inline-size: 20px;
+  block-size: 20px;
+  padding: 0;
+  border: 2px solid var(--m2600-line-dim);
+  border-radius: 50%;
+  background: var(--swatch-color, var(--m2600-accent));
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 0.48rem;
+  font-weight: 800;
+  color: #14171c;
+}
+
+.arp2600m-root .m2600-swatch--auto {
+  background: conic-gradient(#7aa7e8, #f4c430, #ef5350, #3dd6c2, #ff7a2b, #e8edf5, #7aa7e8);
+  border-radius: var(--m2600-radius-xs);
+}
+
+.arp2600m-root .m2600-swatch[aria-pressed='true'] {
+  border-color: var(--m2600-line-strong);
+  outline: 2px solid var(--m2600-focus);
+  outline-offset: 1px;
+}
+
+.arp2600m-root .m2600-swatch:focus-visible {
+  outline: 2px solid var(--m2600-focus);
+  outline-offset: 2px;
+}
+
+/* ----------------------------------------------------------------------------
+ * Scope Bar
+ * ---------------------------------------------------------------------------- */
+.arp2600m-root .m2600-scope-bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--m2600-space-3);
+  padding: var(--m2600-space-2) var(--m2600-space-4);
+  background: var(--m2600-recess);
+  border-block-end: 1px solid var(--m2600-line-dim);
+}
+
+.arp2600m-root .m2600-scope-bar[hidden] {
+  display: none;
+}
+
+.arp2600m-root .m2600-scope-screen {
+  position: relative;
+  block-size: 82px;
+  inline-size: 100%;
+  min-inline-size: 0;
+  background: var(--m2600-scope-bg);
+  border: 1px solid var(--m2600-line-dim);
+  border-radius: var(--m2600-radius-sm);
+  box-shadow: inset 0 0 16px rgb(0 0 0 / 0.78);
+  overflow: clip;
+}
+
+.arp2600m-root .m2600-scope-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.arp2600m-root .m2600-scope-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-inline-size: 164px;
+  font-family: var(--m2600-font-mono);
+  font-size: var(--m2600-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.arp2600m-root .m2600-scope-meter-row {
+  display: grid;
+  grid-template-columns: 1rem 1fr 3.6rem;
+  align-items: center;
+  gap: 6px;
+}
+
+.arp2600m-root .m2600-scope-meter__track,
+.arp2600m-root .m2600-meter__track {
+  position: relative;
+  block-size: 7px;
+  border-radius: var(--m2600-radius-pill);
+  background: var(--m2600-groove);
+  border: 1px solid var(--m2600-line-dim);
+  overflow: hidden;
+}
+
+.arp2600m-root .m2600-scope-meter__fill,
+.arp2600m-root .m2600-meter__fill {
+  inline-size: 0%;
+  block-size: 100%;
+  background: var(--m2600-scope-trace-l);
+  transition: inline-size 55ms linear;
+}
+
+.arp2600m-root .m2600-scope-meter__fill--r,
+.arp2600m-root .m2600-meter__fill--r {
+  background: var(--m2600-scope-trace-r);
+}
+
+.arp2600m-root .m2600-scope-meter__fill[data-clip='true'],
+.arp2600m-root .m2600-meter__fill[data-clip='true'] {
+  background: var(--m2600-led-red);
+}
+
+.arp2600m-root .m2600-scope-meter__db {
+  text-align: end;
+  color: var(--m2600-text-sec);
+}
+
+/* ----------------------------------------------------------------------------
+ * Compact Tolex Case & Scrollable Rack Container
+ * ---------------------------------------------------------------------------- */
+.arp2600m-root .m2600-main {
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+
+.arp2600m-root .m2600-rack-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-gutter: stable;
+  padding: 6px;
+  overscroll-behavior-x: contain;
+}
+
+.arp2600m-root .m2600-case {
+  display: flex;
+  flex-direction: column;
+  inline-size: calc(100% - 2 * var(--m2600-space-4));
+  max-inline-size: calc(100% - 2 * var(--m2600-space-4));
+  min-inline-size: 0;
+  margin: var(--m2600-space-3) auto var(--m2600-space-2);
+  background:
+    radial-gradient(rgb(255 255 255 / 0.03) 1px, transparent 1px) 0 0 / 4px 4px,
+    var(--m2600-tolex);
+  border: 2px solid var(--m2600-tolex-edge);
+  border-radius: var(--m2600-radius-lg);
+  box-shadow: var(--m2600-case-shadow);
+  overflow: hidden;
+}
+
+.arp2600m-root .m2600-case__bezel {
+  min-inline-size: 0;
+  padding: 8px 8px 6px;
+}
+
+/* Solid dark lower cabinet skirt beneath the anodized faceplate */
+.arp2600m-root .m2600-case__skirt {
+  block-size: 18px;
+  background: linear-gradient(to bottom, #16191f 0%, var(--m2600-skirt) 65%, #07080a 100%);
+  border-block-start: 1px solid rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.8);
+}
+
+/* ----------------------------------------------------------------------------
+ * Faceplate Panel Stage & Grid (Matches Korg ARP 2600 M Layout)
+ * ---------------------------------------------------------------------------- */
+.arp2600m-root .m2600-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 2040px;
+  inline-size: 100%;
+  padding: 8px 20px 30px;
+  border: 1.5px solid var(--m2600-line);
+  border-radius: var(--m2600-radius-sm);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.03) 0%, transparent 18%, rgb(0 0 0 / 0.08) 100%),
+    var(--m2600-panel);
+  color: var(--m2600-text);
+}
+
+.arp2600m-root .m2600-panel:focus-visible {
+  outline: 2px solid var(--m2600-focus);
+  outline-offset: 2px;
+}
+
+/* Decorative silver rack mounting screws (3 left, 3 right) */
+.arp2600m-root .m2600-screw {
+  position: absolute;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #edf1f7, #687382 65%, #232830);
+  border: 1px solid #0b0e13;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.65);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.arp2600m-root .m2600-screw::after {
+  content: '';
+  position: absolute;
+  inset: 50% 1.5px auto;
+  block-size: 1px;
+  background: rgb(0 0 0 / 0.65);
+  transform: translateY(-50%) rotate(-32deg);
+}
+
+.arp2600m-root .m2600-screw--l {
+  inset-inline-start: 5px;
+}
+
+.arp2600m-root .m2600-screw--r {
+  inset-inline-end: 5px;
+}
+
+.arp2600m-root .m2600-screw[data-pos='top'] {
+  inset-block-start: 14%;
+}
+
+.arp2600m-root .m2600-screw[data-pos='mid'] {
+  inset-block-start: 50%;
+}
+
+.arp2600m-root .m2600-screw[data-pos='bot'] {
+  inset-block-start: 86%;
+}
+
+/* Upper Band: 7 columns */
+.arp2600m-root .m2600-upper {
+  display: grid;
+  grid-template-columns:
+    minmax(244px, 1.22fr)
+    minmax(204px, 1.02fr)
+    minmax(258px, 1.29fr)
+    minmax(254px, 1.27fr)
+    minmax(398px, 1.98fr)
+    minmax(228px, 1.14fr)
+    minmax(438px, 2.18fr);
+  align-items: stretch;
+  border-block-end: 1.5px solid var(--m2600-line);
+}
+
+/* Lower Band: 5 columns (Left CV/Mult + L Speaker | Noise | VP | S&H/ESW | R Speaker + Power) */
+.arp2600m-root .m2600-lower {
+  display: grid;
+  grid-template-columns:
+    minmax(352px, 1.76fr)
+    minmax(160px, 0.80fr)
+    minmax(432px, 2.16fr)
+    minmax(380px, 1.90fr)
+    minmax(492px, 2.46fr);
+  align-items: stretch;
+  padding-block-start: 6px;
+}
+
+.arp2600m-root .m2600-col,
+.arp2600m-root .m2600-low {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 6px 6px;
+  border-inline-end: 1px solid var(--m2600-line-dim);
+  min-inline-size: 0;
+}
+
+.arp2600m-root .m2600-col:last-child,
+.arp2600m-root .m2600-low:last-child {
+  border-inline-end: 0;
+}
+
+/* White-outlined module header boxes */
+.arp2600m-root .m2600-box {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  padding: 3px 5px;
+  border: 1.5px solid var(--m2600-line-strong);
+  border-radius: 2px;
+  background: var(--m2600-panel-alt);
+  font-size: 0.54rem;
+  font-weight: 800;
+  letter-spacing: 0.055em;
+  line-height: 1.15;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+  white-space: normal;
+  color: var(--m2600-text);
+}
+
+.arp2600m-root .m2600-box--sm {
+  font-size: 0.48rem;
+  padding: 2px 4px;
+  flex: 0 1 auto;
+  overflow-wrap: anywhere;
+}
+
+.arp2600m-root .m2600-hsliders {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-inline-size: 0;
+}
+
+.arp2600m-root .m2600-mid-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding-block: 3px;
+  border-block-end: 1px solid var(--m2600-line-dim);
+  min-inline-size: 0;
+}
+
+.arp2600m-root .m2600-out-jacks {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.arp2600m-root .m2600-out-jacks--grid {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-items: center;
+  gap: 3px 4px;
+  flex-shrink: 0;
+}
+
+.arp2600m-root .m2600-out-jack-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.arp2600m-root .m2600-out-jack-pair {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.arp2600m-root .m2600-wave-icon {
+  display: block;
+  inline-size: 22px;
+  block-size: 11px;
+  flex-shrink: 0;
+  color: var(--m2600-line-strong);
+}
+
+.arp2600m-root .m2600-inv-icon {
+  display: block;
+  inline-size: 24px;
+  block-size: 18px;
+  flex-shrink: 0;
+  color: var(--m2600-line-strong);
+}
+
+.arp2600m-root .m2600-env-icon {
+  display: block;
+  inline-size: 38px;
+  block-size: 13px;
+  flex-shrink: 0;
+  color: var(--m2600-line-strong);
+}
+
+.arp2600m-root .m2600-flow-arrow {
+  display: block;
+  inline-size: 26px;
+  block-size: 9px;
+  flex-shrink: 0;
+  color: var(--m2600-line);
+}
+
+.arp2600m-root .m2600-vcf-fan {
+  display: block;
+  inline-size: 100%;
+  block-size: 10px;
+  color: var(--m2600-line);
+}
+
+.arp2600m-root .m2600-faders-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  justify-content: space-evenly;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.arp2600m-root .m2600-switch-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding-inline: 1px;
+  flex-shrink: 0;
+}
+
+.arp2600m-root .m2600-jacks-bottom {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: space-evenly;
+  gap: 1px;
+  padding-block-start: 4px;
+  border-block-start: 1px solid var(--m2600-line-dim);
+}
+
+.arp2600m-root .m2600-group-bracket {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 4px;
+  border-block-start: 1px solid var(--m2600-line);
+  border-inline: 1px solid var(--m2600-line);
+  font-family: var(--m2600-font-mono);
+  font-size: 0.46rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--m2600-text-sec);
+}
+
+.arp2600m-root .m2600-vcf-brackets {
+  display: grid;
+  grid-template-columns: 5fr 3fr;
+  gap: 6px;
+  align-items: start;
+}
+
+.arp2600m-root .m2600-vcf-audio-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.arp2600m-root .m2600-vdivider {
+  align-self: stretch;
+  inline-size: 1px;
+  background: var(--m2600-line-dim);
+  margin-inline: 2px;
+}
+
+.arp2600m-root .m2600-flow-vline {
+  align-self: center;
+  inline-size: 1.5px;
+  block-size: 10px;
+  background: var(--m2600-line);
+}
+
+/* Preamp / Env Fol / Ring Mod */
+.arp2600m-root .m2600-preamp-top {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.arp2600m-root .m2600-preamp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.arp2600m-root .m2600-preamp-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.arp2600m-root .m2600-env-ring {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 6px;
+  padding-block-start: 4px;
+  border-block-start: 1px solid var(--m2600-line-dim);
+  flex: 1 1 auto;
+}
+
+.arp2600m-root .m2600-envfol-sub,
+.arp2600m-root .m2600-ring-sub {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.arp2600m-root .m2600-envfol-sub {
+  align-items: center;
+  padding-inline-end: 5px;
+  border-inline-end: 1px solid var(--m2600-line-dim);
+}
+
+.arp2600m-root .m2600-ring-mode-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* VCF top bay */
+.arp2600m-root .m2600-vcf-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.arp2600m-root .m2600-vcf-top .m2600-hsliders {
+  flex: 1 1 auto;
+}
+
+/* AR & Manual Start */
+.arp2600m-root .m2600-ar-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.arp2600m-root .m2600-ar-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.arp2600m-root .m2600-env-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.arp2600m-root .m2600-env-bottom .m2600-jacks-bottom {
+  inline-size: 100%;
+}
+
+.arp2600m-root .m2600-manual-btn {
+  padding: 4px 6px;
+  border: 1.5px solid var(--m2600-line-strong);
+  border-radius: var(--m2600-radius-xs);
+  background: var(--m2600-control);
+  color: var(--m2600-text);
+  font-family: var(--m2600-font-mono);
+  font-size: 0.48rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.arp2600m-root .m2600-manual-btn:hover {
+  background: var(--m2600-control-hover);
+}
+
+.arp2600m-root .m2600-manual-btn[data-active='true'] {
+  background: var(--m2600-accent);
+  color: var(--m2600-on-accent);
+}
+
+.arp2600m-root .m2600-manual-btn:focus-visible {
+  outline: 2px solid var(--m2600-focus);
+  outline-offset: 2px;
+}
+
+/* VCA / Mixer / Reverb */
+.arp2600m-root .m2600-vca-mix-grid {
+  display: grid;
+  grid-template-columns: minmax(198px, 0.94fr) minmax(228px, 1.06fr);
+  gap: 6px;
+  align-items: stretch;
+  flex: 1 1 auto;
+}
+
+.arp2600m-root .m2600-vca-sub,
+.arp2600m-root .m2600-mix-sub {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.arp2600m-root .m2600-vca-sub {
+  padding-inline-end: 6px;
+  border-inline-end: 1px solid var(--m2600-line-dim);
+}
+
+.arp2600m-root .m2600-out-pan {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-block-end: 4px;
+  border-block-end: 1px solid var(--m2600-line-dim);
+}
+
+.arp2600m-root .m2600-peak-meters {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.arp2600m-root .m2600-meter {
+  display: grid;
+  grid-template-columns: 0.75rem 1fr;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--m2600-font-mono);
+  font-size: 0.48rem;
+  font-weight: 700;
+  color: var(--m2600-text-sec);
+}
+
+.arp2600m-root .m2600-mix-rev {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding-block-start: 4px;
+}
+
+.arp2600m-root .m2600-mix-part,
+.arp2600m-root .m2600-rev-part {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.arp2600m-root .m2600-mix-part {
+  padding-inline-end: 5px;
+  border-inline-end: 1px solid var(--m2600-line-dim);
+}
+
+.arp2600m-root .m2600-rev-part .m2600-mid-head {
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+/* ----------------------------------------------------------------------------
+ * Lower Band: Left Rail, Speakers, Noise, VP, S&H, Right Power Strip
+ * ---------------------------------------------------------------------------- */
+.arp2600m-root .m2600-low--left-spk {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.arp2600m-root .m2600-cv-rail {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  min-inline-size: 74px;
+}
+
+.arp2600m-root .m2600-cv-boxes {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.arp2600m-root .m2600-cv-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 2px 3px 3px;
+  border: 1.5px solid var(--m2600-line-strong);
+  border-radius: 2px;
+  background: var(--m2600-panel-alt);
+}
+
+.arp2600m-root .m2600-cv-box__row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.arp2600m-root .m2600-cv-box__title {
+  font-family: var(--m2600-font-mono);
+  font-size: 0.44rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--m2600-text);
+  white-space: nowrap;
+}
+
+.arp2600m-root .m2600-cv-box .m2600-jack__label {
+  display: none;
+}
+
+.arp2600m-root .m2600-cv-pill {
+  padding: 0 3px;
+  border: 1px solid var(--m2600-line-dim);
+  border-radius: var(--m2600-radius-pill);
+  background: var(--m2600-recess);
+  font-family: var(--m2600-font-mono);
+  font-size: 0.4rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--m2600-text-muted);
+}
+
+.arp2600m-root .m2600-cv-pill[data-active='true'] {
+  border-color: var(--m2600-accent);
+  color: var(--m2600-accent-text);
+  background: var(--m2600-accent-soft);
+}
+
+.arp2600m-root .m2600-mult-box {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-items: center;
+  gap: 2px 4px;
+  padding: 3px;
+  border: 1.5px solid var(--m2600-line);
+  border-radius: 2px;
+  background: var(--m2600-panel-alt);
+}
+
+.arp2600m-root .m2600-mult-label {
+  grid-column: 1 / -1;
+  font-family: var(--m2600-font-mono);
+  font-size: 0.44rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--m2600-text-sec);
+}
+
+.arp2600m-root .m2600-speaker-grille {
+  position: relative;
+  align-self: stretch;
+  min-block-size: 162px;
+  border: 1.5px solid var(--m2600-line-dim);
+  border-radius: 3px;
+  background:
+    radial-gradient(circle, var(--m2600-grille-hole) 2.1px, transparent 2.5px) 0 0 / 7px 7px,
+    radial-gradient(circle, var(--m2600-grille-hole) 2.1px, transparent 2.5px) 3.5px 3.5px / 7px 7px,
+    var(--m2600-grille-bg);
+  box-shadow: inset 0 2px 10px rgb(0 0 0 / 0.55);
+}
+
+.arp2600m-root .m2600-low--left-spk .m2600-fader,
+.arp2600m-root .m2600-low--right-spk .m2600-fader {
+  align-self: center;
+}
+
+.arp2600m-root .m2600-noise-body {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 6px;
+  flex: 1 1 auto;
+}
+
+.arp2600m-root .m2600-vp-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 auto;
+  justify-content: space-evenly;
+}
+
+.arp2600m-root .m2600-vp-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  border: 1px solid var(--m2600-line-dim);
+  border-radius: var(--m2600-radius-xs);
+  background: var(--m2600-panel-alt);
+}
+
+.arp2600m-root .m2600-vp-row .m2600-fader--top {
+  flex: 1 1 0;
+  min-inline-size: 70px;
+}
+
+.arp2600m-root .m2600-sh-grid {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 6px;
+  align-items: stretch;
+  flex: 1 1 auto;
+}
+
+.arp2600m-root .m2600-sh-jacks {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 2px;
+}
+
+.arp2600m-root .m2600-sh-core,
+.arp2600m-root .m2600-esw-core {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--m2600-line-dim);
+  border-radius: var(--m2600-radius-xs);
+  background: var(--m2600-panel-alt);
+  min-inline-size: 0;
+}
+
+.arp2600m-root .m2600-esw-status {
+  display: flex;
+  gap: 4px;
+}
+
+.arp2600m-root .m2600-esw-pill {
+  padding: 1px 5px;
+  border: 1px solid var(--m2600-line-dim);
+  border-radius: var(--m2600-radius-pill);
+  background: var(--m2600-recess);
+  font-family: var(--m2600-font-mono);
+  font-size: 0.44rem;
+  font-weight: 800;
+  color: var(--m2600-text-muted);
+}
+
+.arp2600m-root .m2600-esw-pill[data-active='true'] {
+  background: var(--m2600-accent);
+  border-color: var(--m2600-line-strong);
+  color: var(--m2600-on-accent);
+}
+
+.arp2600m-root .m2600-esw-jacks {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 4px;
+  justify-items: center;
+}
+
+/* Right Speaker + ARP Plate + Power/Phones Strip */
+.arp2600m-root .m2600-low--right-spk {
+  display: grid;
+  grid-template-columns: auto 1fr 78px;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.arp2600m-root .m2600-speaker-grille--brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+.arp2600m-root .m2600-brand-plate {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border: 1.5px solid var(--m2600-line-strong);
+  border-radius: 3px;
+  background: var(--m2600-brand-bg);
+}
+
+.arp2600m-root .m2600-arp-logo {
+  display: block;
+  inline-size: 74px;
+  block-size: 26px;
+  flex-shrink: 0;
+  color: var(--m2600-line-strong);
+}
+
+.arp2600m-root .m2600-brand-plate__sub {
+  font-family: var(--m2600-font-mono);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--m2600-line-strong);
+  text-transform: uppercase;
+  white-space: normal;
+  max-inline-size: 8.5rem;
+  line-height: 1.25;
+}
+
+/* Power Pilot Lamp, ON / STANDBY Switch & Decorative STEREO PHONES Jack */
+.arp2600m-root .m2600-pwr-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 4px;
+  border-inline-start: 1px solid var(--m2600-line-dim);
+  background: var(--m2600-panel-alt);
+  border-radius: var(--m2600-radius-xs);
+}
+
+.arp2600m-root .m2600-pwr-lamp-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.arp2600m-root .m2600-pwr-lamp {
+  display: inline-block;
+  inline-size: 16px;
+  block-size: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--m2600-line-strong);
+  background: radial-gradient(circle at 35% 35%, #5c1919, #2b0909 70%);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.8);
+}
+
+.arp2600m-root .m2600-pwr-lamp[data-on='true'] {
+  background: radial-gradient(circle at 35% 35%, #ffc4c4, #ef4444 55%, #8f1111);
+  box-shadow: 0 0 12px rgb(239 68 68 / 0.85), inset 0 1px 2px rgb(255 255 255 / 0.45);
+}
+
+.arp2600m-root .m2600-pwr-lamp-lbl {
+  font-family: var(--m2600-font-mono);
+  font-size: 0.46rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--m2600-text-sec);
+}
+
+.arp2600m-root .m2600-pwr-switch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.arp2600m-root .m2600-pwr-switch__pos {
+  font-family: var(--m2600-font-mono);
+  font-size: 0.42rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--m2600-text-sec);
+}
+
+.arp2600m-root .m2600-pwr-switch__btn {
+  position: relative;
+  inline-size: 24px;
+  block-size: 40px;
+  padding: 2px;
+  border: 1.5px solid var(--m2600-line-strong);
+  border-radius: 3px;
+  background: var(--m2600-recess);
+  cursor: pointer;
+}
+
+.arp2600m-root .m2600-pwr-switch__btn:focus-visible {
+  outline: 2px solid var(--m2600-focus);
+  outline-offset: 2px;
+}
+
+.arp2600m-root .m2600-pwr-switch__paddle {
+  position: absolute;
+  inset-inline: 2px;
+  inset-block-start: 2px;
+  block-size: 16px;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, #6d7583, #232730);
+  border: 1px solid #0d1014;
+  transition: transform var(--m2600-dur-fast) var(--m2600-ease);
+}
+
+.arp2600m-root .m2600-pwr-switch__btn[aria-pressed='false'] .m2600-pwr-switch__paddle {
+  transform: translateY(18px);
+}
+
+.arp2600m-root .m2600-pwr-switch__state {
+  font-family: var(--m2600-font-mono);
+  font-size: 0.44rem;
+  font-weight: 800;
+  color: var(--m2600-accent-text);
+}
+
+.arp2600m-root .m2600-phones {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.arp2600m-root .m2600-phones__jack {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #f1f4f9, #8d97a6 55%, #373d47 100%);
+  border: 1.5px solid #16191f;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.55);
+}
+
+.arp2600m-root .m2600-phones__bore {
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 50%;
+  background: #080a0d;
+  border: 1px solid #3c434e;
+}
+
+.arp2600m-root .m2600-phones__lbl {
+  font-family: var(--m2600-font-mono);
+  font-size: 0.42rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-align: center;
+  line-height: 1.15;
+  color: var(--m2600-text-sec);
+}
+
+/* ----------------------------------------------------------------------------
+ * Odyssey-Style Non-LED Faders (Separate WebKit & Firefox Rules!)
+ * ---------------------------------------------------------------------------- */
+.arp2600m-root .m2600-fader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  flex: 1 0 var(--m2600-fader-col);
+  min-inline-size: var(--m2600-fader-col);
+  max-inline-size: 62px;
+  user-select: none;
+}
+
+.arp2600m-root .m2600-fader--horizontal {
+  flex: initial;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--m2600-space-2);
+  min-inline-size: 0;
+  max-inline-size: none;
+  inline-size: 100%;
+}
+
+.arp2600m-root .m2600-fader--top {
+  flex: initial;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: none;
+}
+
+.arp2600m-root .m2600-hslider-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.arp2600m-root .m2600-scale-marks {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+  font-family: var(--m2600-font-mono);
+  font-size: 0.42rem;
+  line-height: 1;
+  color: var(--m2600-text-muted);
+  white-space: nowrap;
+}
+
+.arp2600m-root .m2600-ctrl-label {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  inline-size: 100%;
+  min-block-size: 2.35em;
+  padding-inline: 1px;
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  line-height: 1.12;
+  text-transform: uppercase;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--m2600-text-sec);
+  cursor: pointer;
+}
+
+.arp2600m-root .m2600-fader--top .m2600-ctrl-label {
+  display: inline-block;
+  inline-size: auto;
+  min-block-size: 0;
+  text-align: start;
+  font-size: 0.52rem;
+  white-space: nowrap;
+}
+
+.arp2600m-root .m2600-ctrl-readout {
+  font-family: var(--m2600-font-mono);
+  font-size: 0.5rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--m2600-accent-text);
+  background: var(--m2600-recess);
+  border: 1px solid var(--m2600-line-dim);
+  border-radius: var(--m2600-radius-xs);
+  padding: 1px 2px;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 52px;
+  overflow: hidden;
+  text-overflow: clip;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.arp2600m-root .m2600-fader--top .m2600-ctrl-readout {
+  inline-size: auto;
+  max-inline-size: none;
+  padding: 0 3px;
+}
+
+.arp2600m-root .m2600-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: var(--m2600-fader-hit);
+  block-size: var(--m2600-fader-h);
+}
+
+.arp2600m-root .m2600-slot::before {
+  content: '';
+  position: absolute;
+  inset-block: 6px;
+  inset-inline: 2px;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      var(--m2600-tick) 0 1px,
+      transparent 1px 10%
+    ),
+    linear-gradient(
+      to right,
+      transparent calc(50% - 4px),
+      var(--m2600-recess) calc(50% - 4px),
+      var(--m2600-recess) calc(50% + 4px),
+      transparent calc(50% + 4px)
+    );
+  mask-image: linear-gradient(
+    to right,
+    #000 0 28%,
+    transparent 28% 72%,
+    #000 72% 100%
+  );
+  opacity: 0.92;
+}
+
+.arp2600m-root .m2600-slot[data-bipolar='true']::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  block-size: 2px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    var(--m2600-tick-major) 0 26%,
+    transparent 26% 74%,
+    var(--m2600-tick-major) 74% 100%
+  );
+}
+
+.arp2600m-root .m2600-slot--horizontal {
+  inline-size: 100%;
+  min-inline-size: 62px;
+  block-size: 20px;
+}
+
+.arp2600m-root .m2600-slot--horizontal::before {
+  inset-block: 2px;
+  inset-inline: 7px;
+  background: repeating-linear-gradient(
+    to right,
+    var(--m2600-tick) 0 1px,
+    transparent 1px 12.5%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0 26%,
+    transparent 26% 74%,
+    #000 74% 100%
+  );
+}
+
+.arp2600m-root .m2600-slot--horizontal[data-bipolar='true']::after {
+  inset-block: 0;
+  inset-inline-start: 50%;
+  inset-inline-end: auto;
+  inline-size: 2px;
+  block-size: auto;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    to bottom,
+    var(--m2600-tick-major) 0 26%,
+    transparent 26% 74%,
+    var(--m2600-tick-major) 74% 100%
+  );
+}
+
+.arp2600m-root input[type='range'].m2600-slider {
+  --attr-min: 0;
+  --attr-max: 1;
+  --control-value: 0;
+  --slider-progress: calc(
+    progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%
+  );
+
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--m2600-radius-xs);
+  background: transparent;
+  cursor: ns-resize;
+  touch-action: pan-x;
+}
+
+@supports not (opacity: progress(1, 0, 100)) {
+  .arp2600m-root input[type='range'].m2600-slider {
+    --slider-progress: calc(
+      (var(--control-value) - var(--attr-min)) /
+        (var(--attr-max) - var(--attr-min)) * 100%
+    );
+  }
+}
+
+.arp2600m-root input[type='range'].m2600-slider[data-orientation='vertical'] {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: var(--m2600-fader-hit);
+  height: var(--m2600-fader-h);
+}
+
+.arp2600m-root input[type='range'].m2600-slider[data-orientation='horizontal'] {
+  width: 100%;
+  height: 20px;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.arp2600m-root input[type='range'].m2600-slider:focus-visible {
+  outline: 2px solid var(--m2600-focus);
+  outline-offset: 2px;
+}
+
+/* WebKit / Blink: Vertical */
+.arp2600m-root input[type='range'].m2600-slider[data-orientation='vertical']::-webkit-slider-runnable-track {
+  width: var(--m2600-fader-track-w);
+  height: 100%;
+  border: 1px solid var(--m2600-track);
+  border-radius: var(--m2600-radius-pill);
+  background: linear-gradient(
+    to top,
+    var(--m2600-fill) 0%,
+    var(--m2600-fill) var(--slider-progress),
+    var(--m2600-groove) var(--slider-progress),
+    var(--m2600-groove) 100%
+  );
+}
+
+.arp2600m-root input[type='range'].m2600-slider[data-orientation='vertical'][data-bipolar='true']::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to top,
+    var(--m2600-groove) 0%,
+    var(--m2600-groove) min(50%, var(--slider-progress)),
+    var(--m2600-fill) min(50%, var(--slider-progress)),
+    var(--m2600-fill) max(50%, var(--slider-progress)),
+    var(--m2600-groove) max(50%, var(--slider-progress)),
+    var(--m2600-groove) 100%
+  );
+}
+
+.arp2600m-root input[type='range'].m2600-slider[data-orientation='vertical']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--m2600-fader-cap-w);
+  height: var(--m2600-fader-cap-h);
+  margin-left: calc((var(--m2600-fader-track-w) - var(--m2600-fader-cap-w)) / 2 - 1px);
+  border: 1px solid var(--m2600-cap-edge);
+  border-radius: 1.5px;
+  background: linear-gradient(
+    to bottom,
+    var(--m2600-cap-hi) 0% 24%,
+    var(--m2600-cap) 24% 42%,
+    var(--m2600-cap-stripe) 42% 58%,
+    var(--m2600-cap) 58% 82%,
+    var(--m2600-cap-edge) 82% 100%
+  );
+  box-shadow: var(--m2600-cap-shadow);
+  cursor: ns-resize;
+}
+
+/* WebKit / Blink: Horizontal */
+.arp2600m-root input[type='range'].m2600-slider[data-orientation='horizontal']::-webkit-slider-runnable-track {
+  width: 100%;
+  height: var(--m2600-fader-track-w);
+  border: 1px solid var(--m2600-track);
+  border-radius: var(--m2600-radius-pill);
+  background: linear-gradient(
+    to right,
+    var(--m2600-fill) 0%,
+    var(--m2600-fill) var(--slider-progress),
+    var(--m2600-groove) var(--slider-progress),
+    var(--m2600-groove) 100%
+  );
+}
+
+.arp2600m-root input[type='range'].m2600-slider[data-orientation='horizontal'][data-bipolar='true']::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    var(--m2600-groove) 0%,
+    var(--m2600-groove) min(50%, var(--slider-progress)),
+    var(--m2600-fill) min(50%, var(--slider-progress)),
+    var(--m2600-fill) max(50%, var(--slider-progress)),
+    var(--m2600-groove) max(50%, var(--slider-progress)),
+    var(--m2600-groove) 100%
+  );
+}
+
+.arp2600m-root input[type='range'].m2600-slider[data-orientation='horizontal']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--m2600-fader-cap-h);
+  height: var(--m2600-fader-cap-w);
+  margin-top: calc((var(--m2600-fader-track-w) - var(--m2600-fader-cap-w)) / 2 - 1px);
+  border: 1px solid var(--m2600-cap-edge);
+  border-radius: 1.5px;
+  background: linear-gradient(
+    to right,
+    var(--m2600-cap-hi) 0% 24%,
+    var(--m2600-cap) 24% 42%,
+    var(--m2600-cap-stripe) 42% 58%,
+    var(--m2600-cap) 58% 82%,
+    var(--m2600-cap-edge) 82% 100%
+  );
+  box-shadow: var(--m2600-cap-shadow);
+  cursor: ew-resize;
+}
+
+/* Firefox: Vertical */
+.arp2600m-root input[type='range'].m2600-slider[data-orientation='vertical']::-moz-range-track {
+  width: var(--m2600-fader-track-w);
+  height: 100%;
+  border: 1px solid var(--m2600-track);
+  border-radius: var(--m2600-radius-pill);
+  background: var(--m2600-groove);
+}
+
+.arp2600m-root input[type='range'].m2600-slider[data-orientation='vertical']::-moz-range-progress {
+  width: var(--m2600-fader-track-w);
+  border-radius: var(--m2600-radius-pill);
+  background: var(--m2600-fill);
+}
+
+.arp2600m-root input[type='range'].m2600-slider[data-orientation='vertical'][data-bipolar='true']::-moz-range-progress {
+  background: transparent;
+}
+
+.arp2600m-root input[type='range'].m2600-slider[data-orientation='vertical'][data-bipolar='true']::-moz-range-track {
+  background: linear-gradient(
+    to top,
+    var(--m2600-groove) 0%,
+    var(--m2600-groove) min(50%, var(--slider-progress)),
+    var(--m2600-fill) min(50%, var(--slider-progress)),
+    var(--m2600-fill) max(50%, var(--slider-progress)),
+    var(--m2600-groove) max(50%, var(--slider-progress)),
+    var(--m2600-groove) 100%
+  );
+}
+
+.arp2600m-root input[type='range'].m2600-slider[data-orientation='vertical']::-moz-range-thumb {
+  width: var(--m2600-fader-cap-w);
+  height: var(--m2600-fader-cap-h);
+  border: 1px solid var(--m2600-cap-edge);
+  border-radius: 1.5px;
+  background: linear-gradient(
+    to bottom,
+    var(--m2600-cap-hi) 0% 24%,
+    var(--m2600-cap) 24% 42%,
+    var(--m2600-cap-stripe) 42% 58%,
+    var(--m2600-cap) 58% 82%,
+    var(--m2600-cap-edge) 82% 100%
+  );
+  box-shadow: var(--m2600-cap-shadow);
+  cursor: ns-resize;
+}
+
+/* Firefox: Horizontal */
+.arp2600m-root input[type='range'].m2600-slider[data-orientation='horizontal']::-moz-range-track {
+  width: 100%;
+  height: var(--m2600-fader-track-w);
+  border: 1px solid var(--m2600-track);
+  border-radius: var(--m2600-radius-pill);
+  background: var(--m2600-groove);
+}
+
+.arp2600m-root input[type='range'].m2600-slider[data-orientation='horizontal']::-moz-range-progress {
+  height: var(--m2600-fader-track-w);
+  border-radius: var(--m2600-radius-pill);
+  background: var(--m2600-fill);
+}
+
+.arp2600m-root input[type='range'].m2600-slider[data-orientation='horizontal'][data-bipolar='true']::-moz-range-progress {
+  background: transparent;
+}
+
+.arp2600m-root input[type='range'].m2600-slider[data-orientation='horizontal'][data-bipolar='true']::-moz-range-track {
+  background: linear-gradient(
+    to right,
+    var(--m2600-groove) 0%,
+    var(--m2600-groove) min(50%, var(--slider-progress)),
+    var(--m2600-fill) min(50%, var(--slider-progress)),
+    var(--m2600-fill) max(50%, var(--slider-progress)),
+    var(--m2600-groove) max(50%, var(--slider-progress)),
+    var(--m2600-groove) 100%
+  );
+}
+
+.arp2600m-root input[type='range'].m2600-slider[data-orientation='horizontal']::-moz-range-thumb {
+  width: var(--m2600-fader-cap-h);
+  height: var(--m2600-fader-cap-w);
+  border: 1px solid var(--m2600-cap-edge);
+  border-radius: 1.5px;
+  background: linear-gradient(
+    to right,
+    var(--m2600-cap-hi) 0% 24%,
+    var(--m2600-cap) 24% 42%,
+    var(--m2600-cap-stripe) 42% 58%,
+    var(--m2600-cap) 58% 82%,
+    var(--m2600-cap-edge) 82% 100%
+  );
+  box-shadow: var(--m2600-cap-shadow);
+  cursor: ew-resize;
+}
+
+/* ----------------------------------------------------------------------------
+ * Preamp Rotary Knob (Brushed Silver Skirt + Fluted Black Cap + White Pointer)
+ * ---------------------------------------------------------------------------- */
+.arp2600m-root .m2600-knob {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-inline-size: 62px;
+  user-select: none;
+}
+
+.arp2600m-root .m2600-knob .m2600-ctrl-label {
+  min-block-size: 0;
+}
+
+.arp2600m-root .m2600-knob__dial-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.arp2600m-root .m2600-knob__dial {
+  --m2600-knob-angle: 0deg;
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 52px;
+  block-size: 52px;
+}
+
+.arp2600m-root .m2600-knob__ticks {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from -135deg,
+    var(--m2600-line) 0deg 2deg,
+    transparent 2deg 27deg
+  );
+  mask-image:
+    radial-gradient(circle, transparent 0 18px, #000 18.5px 26px, transparent 26.5px),
+    conic-gradient(from -137deg, #000 0deg 274deg, transparent 274deg 360deg);
+  mask-composite: intersect;
+}
+
+.arp2600m-root .m2600-knob__skirt {
+  position: absolute;
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 30%,
+    var(--m2600-knob-skirt-hi),
+    var(--m2600-knob-skirt-lo) 72%,
+    #252a33
+  );
+  border: 1px solid #0e1116;
+  box-shadow: 0 3px 6px rgb(0 0 0 / 0.55);
+}
+
+.arp2600m-root .m2600-knob__cap {
+  position: relative;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  background:
+    repeating-conic-gradient(rgb(255 255 255 / 0.08) 0deg 6deg, transparent 6deg 15deg),
+    radial-gradient(circle at 35% 30%, #3a404c, #11141a 78%);
+  border: 1px solid #050709;
+  transform: rotate(var(--m2600-knob-angle));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+
+.arp2600m-root .m2600-knob__pointer {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 50%;
+  inline-size: 2.5px;
+  block-size: 11px;
+  transform: translateX(-50%);
+  border-radius: 1px;
+  background: #f6f8fc;
+}
+
+.arp2600m-root .m2600-knob__input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ns-resize;
+  z-index: 2;
+}
+
+.arp2600m-root .m2600-knob__dial:has(.m2600-knob__input:focus-visible) {
+  outline: 2px solid var(--m2600-focus);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+.arp2600m-root .m2600-knob__input:focus-visible {
+  outline: none;
+}
+
+.arp2600m-root .m2600-knob__marks {
+  display: flex;
+  justify-content: space-between;
+  inline-size: 52px;
+  margin-top: -2px;
+  font-family: var(--m2600-font-mono);
+  font-size: 0.42rem;
+  font-weight: 700;
+  color: var(--m2600-text-sec);
+}
+
+/* ----------------------------------------------------------------------------
+ * Toggle Switches, Segmented Selectors & LEDs
+ * ---------------------------------------------------------------------------- */
+.arp2600m-root .m2600-toggle,
+.arp2600m-root .m2600-select {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.arp2600m-root .m2600-toggle .m2600-ctrl-label,
+.arp2600m-root .m2600-select .m2600-ctrl-label {
+  min-block-size: 0;
+  font-size: 0.45rem;
+  white-space: nowrap;
+}
+
+.arp2600m-root .m2600-toggle__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 5px;
+  border: 1px solid var(--m2600-line-dim);
+  border-radius: var(--m2600-radius-xs);
+  background: var(--m2600-recess);
+  color: var(--m2600-text);
+  font-family: var(--m2600-font-mono);
+  font-size: 0.45rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.arp2600m-root .m2600-toggle--compact .m2600-toggle__btn {
+  flex-direction: column;
+  gap: 1px;
+  padding: 2px 3px;
+  min-inline-size: 38px;
+}
+
+.arp2600m-root .m2600-toggle__btn:focus-visible {
+  outline: 2px solid var(--m2600-focus);
+  outline-offset: 2px;
+}
+
+.arp2600m-root .m2600-toggle__bat {
+  display: inline-block;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #edf2f8, #707c8f 65%, #232830);
+  border: 1px solid var(--m2600-line-strong);
+}
+
+.arp2600m-root .m2600-toggle__btn[aria-pressed='true'] {
+  border-color: var(--m2600-accent);
+  background: var(--m2600-accent-soft);
+  color: var(--m2600-accent-text);
+}
+
+.arp2600m-root .m2600-select__group {
+  display: inline-flex;
+  border: 1px solid var(--m2600-line-dim);
+  border-radius: var(--m2600-radius-xs);
+  background: var(--m2600-recess);
+  overflow: hidden;
+}
+
+.arp2600m-root .m2600-select__group--stacked {
+  flex-direction: column;
+}
+
+.arp2600m-root .m2600-select__btn {
+  padding: 2px 5px;
+  border: 0;
+  border-inline-end: 1px solid var(--m2600-line-dim);
+  background: transparent;
+  color: var(--m2600-text-sec);
+  font-family: var(--m2600-font-mono);
+  font-size: 0.45rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.arp2600m-root .m2600-select__group--stacked .m2600-select__btn {
+  border-inline-end: 0;
+  border-block-end: 1px solid var(--m2600-line-dim);
+  padding: 2px 6px;
+}
+
+.arp2600m-root .m2600-select__btn:last-child {
+  border-inline-end: 0;
+  border-block-end: 0;
+}
+
+.arp2600m-root .m2600-select__btn[aria-pressed='true'] {
+  background: var(--m2600-accent);
+  color: var(--m2600-on-accent);
+}
+
+.arp2600m-root .m2600-select__btn:focus-visible {
+  outline: 2px solid var(--m2600-focus);
+  outline-offset: -2px;
+}
+
+/* Telemetry LEDs */
+.arp2600m-root .m2600-led {
+  --m2600-led-level: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--m2600-font-mono);
+  font-size: 0.45rem;
+  font-weight: 800;
+  color: var(--m2600-text-sec);
+}
+
+.arp2600m-root .m2600-led__lamp {
+  display: inline-block;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--m2600-line-strong);
+  background: var(--m2600-led-off);
+}
+
+.arp2600m-root .m2600-led[data-on='true'] .m2600-led__lamp {
+  background: var(--m2600-led-amber);
+  box-shadow: 0 0 6px var(--m2600-led-amber);
+}
+
+.arp2600m-root .m2600-led--meter[data-on='true'] .m2600-led__lamp {
+  background: var(--m2600-led-green);
+  box-shadow: 0 0 8px var(--m2600-led-green);
+  opacity: calc(0.35 + var(--m2600-led-level) * 0.65);
+}
+
+/* ----------------------------------------------------------------------------
+ * 3.5 mm Brushed-Chrome Patch Jacks
+ * ---------------------------------------------------------------------------- */
+.arp2600m-root .m2600-jack {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 2px 2px;
+  min-inline-size: 30px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--m2600-text);
+  cursor: pointer;
+}
+
+.arp2600m-root .m2600-jack:hover {
+  border-color: var(--m2600-line-dim);
+  background: rgb(255 255 255 / 0.06);
+}
+
+.arp2600m-root .m2600-jack:focus-visible {
+  outline: 2px solid var(--m2600-focus);
+  outline-offset: 1px;
+}
+
+.arp2600m-root .m2600-jack__label {
+  font-family: var(--m2600-font-mono);
+  font-size: 0.41rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  text-align: center;
+  color: var(--m2600-text);
+  white-space: nowrap;
+}
+
+.arp2600m-root .m2600-jack__socket {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 17px;
+  block-size: 17px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #edf1f7, #8b95a5 58%, #343a44);
+  border: 1.5px solid #12151b;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.55);
+}
+
+.arp2600m-root .m2600-jack__bore {
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: #07090d;
+  border: 1px solid #353c47;
+}
+
+.arp2600m-root .m2600-jack__dir {
+  padding: 0 2px;
+  border-radius: 2px;
+  font-family: var(--m2600-font-mono);
+  font-size: 0.36rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.arp2600m-root .m2600-jack[data-dir='out'] .m2600-jack__dir {
+  background: var(--m2600-badge-out-bg);
+  color: var(--m2600-badge-out-fg);
+}
+
+.arp2600m-root .m2600-jack[data-dir='in'] .m2600-jack__dir {
+  background: var(--m2600-badge-in-bg);
+  color: var(--m2600-badge-in-fg);
+  border: 0.5px solid var(--m2600-line-dim);
+}
+
+.arp2600m-root .m2600-jack[data-dir='bidir'] .m2600-jack__dir {
+  background: var(--m2600-badge-bi-bg);
+  color: var(--m2600-badge-bi-fg);
+}
+
+.arp2600m-root .m2600-jack__norm {
+  font-family: var(--m2600-font-mono);
+  font-size: 0.35rem;
+  line-height: 1.05;
+  color: var(--m2600-text-muted);
+  max-inline-size: 56px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arp2600m-root .m2600-jack[data-patched='true'] .m2600-jack__socket {
+  outline: 2px solid var(--m2600-accent);
+  outline-offset: 1px;
+}
+
+.arp2600m-root .m2600-jack[data-armed='true'] {
+  border-color: var(--m2600-accent);
+  background: var(--m2600-accent-soft);
+}
+
+.arp2600m-root .m2600-jack[data-compatible='true'] .m2600-jack__socket {
+  outline: 2px dashed var(--m2600-compat);
+  outline-offset: 2px;
+}
+
+.arp2600m-root .m2600-jack[data-incompatible='true'] {
+  opacity: 0.35;
+}
+
+/* ----------------------------------------------------------------------------
+ * SVG Patch Cable Overlay
+ * ---------------------------------------------------------------------------- */
+.arp2600m-root .m2600-patch-svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+  z-index: 6;
+  overflow: visible;
+}
+
+.arp2600m-root .m2600-cable {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.arp2600m-root .m2600-cable--preview {
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.arp2600m-root .m2600-cable__shadow {
+  fill: none;
+  stroke: rgb(0 0 0 / 0.58);
+  stroke-width: 7.2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.arp2600m-root[data-arp2600m-theme='white'] .m2600-cable__shadow {
+  stroke: rgb(16 20 28 / 0.72);
+  stroke-width: 7.4;
+}
+
+.arp2600m-root .m2600-cable__body {
+  fill: none;
+  stroke-width: 4.4;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.arp2600m-root .m2600-cable__sheen {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.25);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.arp2600m-root .m2600-cable__plug {
+  stroke: #0b0e13;
+  stroke-width: 1.3;
+  pointer-events: none;
+}
+
+.arp2600m-root .m2600-cable__hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16;
+  pointer-events: stroke;
+}
+
+.arp2600m-root .m2600-cable:hover .m2600-cable__body,
+.arp2600m-root .m2600-cable:focus-visible .m2600-cable__body {
+  stroke-width: 5.8;
+}
+
+.arp2600m-root .m2600-cable:focus-visible {
+  outline: none;
+}
+
+/* ----------------------------------------------------------------------------
+ * Compact Companion USB/MIDI Keyboard (microKEY-37 Style)
+ * ---------------------------------------------------------------------------- */
+.arp2600m-root .m2600-kbd {
+  display: flex;
+  flex-direction: column;
+  margin: var(--m2600-space-2) var(--m2600-space-4) var(--m2600-space-4);
+  background: var(--m2600-tolex);
+  border: 1.5px solid var(--m2600-tolex-edge);
+  border-radius: var(--m2600-radius-md);
+  box-shadow: 0 10px 26px rgb(0 0 0 / 0.5);
+  overflow: hidden;
+  color: #f4f7fc;
+}
+
+.arp2600m-root .m2600-kbd-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 6px 12px;
+  background: #171b22;
+  border-block-end: 1px solid #303744;
+}
+
+.arp2600m-root .m2600-kbd-brand {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.arp2600m-root .m2600-kbd-brand strong {
+  font-size: var(--m2600-text-xs);
+  letter-spacing: 0.08em;
+  color: #f4f7fc;
+}
+
+.arp2600m-root .m2600-kbd-brand span {
+  font-family: var(--m2600-font-mono);
+  font-size: 0.52rem;
+  color: #a3b2c8;
+  letter-spacing: 0.06em;
+}
+
+.arp2600m-root .m2600-midi-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border: 1px solid #485468;
+  border-radius: var(--m2600-radius-pill);
+  background: #0e1116;
+  font-family: var(--m2600-font-mono);
+  font-size: 0.58rem;
+  color: #c8d2e2;
+}
+
+.arp2600m-root .m2600-midi-pill__dot {
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: #64748b;
+}
+
+.arp2600m-root .m2600-midi-pill[data-connected='true'] .m2600-midi-pill__dot {
+  background: #3dd6c2;
+  box-shadow: 0 0 6px #3dd6c2;
+}
+
+.arp2600m-root .m2600-kbd-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.arp2600m-root .m2600-kbd-group--end {
+  margin-inline-start: auto;
+}
+
+.arp2600m-root .m2600-kbd-group__label {
+  font-family: var(--m2600-font-mono);
+  font-size: 0.58rem;
+  font-weight: 800;
+  color: #a3b2c8;
+}
+
+.arp2600m-root .m2600-seg {
+  display: inline-flex;
+  border: 1px solid #485468;
+  border-radius: var(--m2600-radius-xs);
+  overflow: hidden;
+  background: #0e1116;
+}
+
+.arp2600m-root .m2600-seg__btn {
+  padding: 3px 7px;
+  border: 0;
+  border-inline-end: 1px solid #303744;
+  background: transparent;
+  color: #c8d2e2;
+  font-family: var(--m2600-font-mono);
+  font-size: 0.56rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.arp2600m-root .m2600-seg__btn:last-child {
+  border-inline-end: 0;
+}
+
+.arp2600m-root .m2600-seg__btn[aria-pressed='true'] {
+  background: #7aa7e8;
+  color: #0e131b;
+}
+
+.arp2600m-root .m2600-seg__btn:focus-visible {
+  outline: 2px solid #a8cdfb;
+  outline-offset: -2px;
+}
+
+.arp2600m-root .m2600-bpm {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--m2600-font-mono);
+  font-size: 0.58rem;
+  color: #c8d2e2;
+}
+
+.arp2600m-root .m2600-bpm__input {
+  --attr-min: 40;
+  --attr-max: 240;
+  --control-value: 120;
+  inline-size: 80px;
+  accent-color: #7aa7e8;
+  cursor: pointer;
+}
+
+.arp2600m-root .m2600-kbd-bar .m2600-tb-btn {
+  background: #232833;
+  border-color: #485468;
+  color: #f4f7fc;
+}
+
+.arp2600m-root .m2600-kbd-bar .m2600-tb-btn:hover {
+  background: #2e3645;
+  border-color: #8b9bb4;
+}
+
+.arp2600m-root .m2600-kbd-bar .m2600-tb-btn[aria-pressed='true'] {
+  background: #233856;
+  border-color: #7aa7e8;
+  color: #dbeafe;
+}
+
+.arp2600m-root .m2600-kbd-bar .m2600-tb-btn--panic {
+  border-color: #ef4444;
+}
+
+.arp2600m-root .m2600-kbd-body {
+  display: grid;
+  grid-template-columns: 204px minmax(0, 1fr);
+  align-items: stretch;
+  gap: 10px;
+  padding: 8px 12px 10px;
+  background: #111419;
+}
+
+.arp2600m-root .m2600-kbd-body:has(> .m2600-scope-bar:not([hidden])) {
+  grid-template-columns: 204px minmax(0, 1fr) minmax(260px, 340px);
+}
+
+.arp2600m-root .m2600-kbd-body > .m2600-scope-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 0 0 10px;
+  min-inline-size: 0;
+  background: transparent;
+  border-inline-start: 1px solid #303744;
+  border-block-end: 0;
+}
+
+.arp2600m-root .m2600-kbd-body > .m2600-scope-bar[hidden] {
+  display: none;
+}
+
+.arp2600m-root .m2600-kbd-body > .m2600-scope-bar .m2600-scope-screen {
+  flex: 1 1 auto;
+  block-size: auto;
+  min-block-size: 74px;
+}
+
+.arp2600m-root .m2600-kbd-body > .m2600-scope-bar .m2600-scope-stats {
+  inline-size: 100%;
+  min-inline-size: 0;
+  gap: 4px;
+  color: #c8d2e2;
+}
+
+.arp2600m-root .m2600-kbd-body > .m2600-scope-bar .m2600-scope-meter__db {
+  color: #c8d2e2;
+}
+
+@media (max-width: 1120px) {
+  .arp2600m-root .m2600-kbd-body:has(> .m2600-scope-bar:not([hidden])) {
+    grid-template-columns: 204px minmax(0, 1fr);
+  }
+
+  .arp2600m-root .m2600-kbd-body > .m2600-scope-bar {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 8px 0 0;
+    border-inline-start: 0;
+    border-block-start: 1px solid #303744;
+  }
+
+  .arp2600m-root .m2600-kbd-body > .m2600-scope-bar .m2600-scope-screen {
+    block-size: 76px;
+    min-block-size: 76px;
+  }
+
+  .arp2600m-root .m2600-kbd-body > .m2600-scope-bar .m2600-scope-stats {
+    min-inline-size: 164px;
+  }
+}
+
+.arp2600m-root .m2600-kbd-dock {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  background: #191d25;
+  border: 1px solid #303744;
+  border-radius: var(--m2600-radius-sm);
+}
+
+.arp2600m-root .m2600-kbd-dock .m2600-ctrl-label {
+  color: #c8d2e2;
+}
+
+.arp2600m-root .m2600-kbd-dock .m2600-ctrl-readout {
+  background: #0d1016;
+  border-color: #3f4b5e;
+  color: #9fc5f8;
+}
+
+.arp2600m-root .m2600-wheels-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-items: center;
+}
+
+.arp2600m-root .m2600-wheel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.arp2600m-root .m2600-wheel .m2600-ctrl-label {
+  min-block-size: 0;
+}
+
+.arp2600m-root .m2600-wheel__input {
+  --attr-min: 0;
+  --attr-max: 1;
+  --control-value: 0;
+  appearance: none;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 28px;
+  height: 72px;
+  margin: 0;
+  background: transparent;
+  cursor: ns-resize;
+}
+
+.arp2600m-root .m2600-wheel__input:focus-visible {
+  outline: 2px solid #a8cdfb;
+  outline-offset: 2px;
+}
+
+.arp2600m-root .m2600-wheel__input::-webkit-slider-runnable-track {
+  width: 16px;
+  height: 100%;
+  border-radius: 4px;
+  background: repeating-linear-gradient(to bottom, #303744 0 3px, #161a22 3px 6px);
+  border: 1px solid #485468;
+}
+
+.arp2600m-root .m2600-wheel__input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 10px;
+  margin-left: -4px;
+  border-radius: 2px;
+  background: #f4f7fc;
+  border: 1px solid #0e1116;
+}
+
+.arp2600m-root .m2600-wheel__input::-moz-range-track {
+  width: 16px;
+  height: 100%;
+  border-radius: 4px;
+  background: repeating-linear-gradient(to bottom, #303744 0 3px, #161a22 3px 6px);
+  border: 1px solid #485468;
+}
+
+.arp2600m-root .m2600-wheel__input::-moz-range-thumb {
+  width: 22px;
+  height: 10px;
+  border-radius: 2px;
+  background: #f4f7fc;
+  border: 1px solid #0e1116;
+}
+
+.arp2600m-root .m2600-dock-ctrls {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.arp2600m-root .m2600-dock-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.arp2600m-root .m2600-keys-scroll {
+  display: flex;
+  flex-direction: column;
+  overflow-x: auto;
+}
+
+.arp2600m-root .m2600-keys {
+  position: relative;
+  flex: 1 1 auto;
+  inline-size: 100%;
+  min-inline-size: 560px;
+  block-size: 100%;
+  min-block-size: 124px;
+  user-select: none;
+  background: var(--m2600-keybed);
+  border-radius: var(--m2600-radius-xs);
+  overflow: hidden;
+}
+
+.arp2600m-root .m2600-key {
+  position: absolute;
+  inset-block-start: 0;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 5px;
+  font-family: var(--m2600-font-mono);
+}
+
+.arp2600m-root .m2600-key--white {
+  block-size: 100%;
+  background: linear-gradient(to bottom, #e9edf3 0%, #ffffff 12%, #f4f6f9 90%, #d5dce6 100%);
+  border-inline-end: 1px solid #8b95a5;
+  border-radius: 0 0 3px 3px;
+  color: #1f2737;
+  z-index: 1;
+}
+
+.arp2600m-root .m2600-key--white[data-pressed='true'] {
+  background: linear-gradient(to bottom, #bcd6fa 0%, #dbeafe 85%, #93c5fd 100%);
+}
+
+.arp2600m-root .m2600-key--black {
+  block-size: 62%;
+  background: linear-gradient(to bottom, #343b47 0%, #14171c 70%, #090b0f 100%);
+  border: 1px solid #05070a;
+  border-radius: 0 0 3px 3px;
+  color: #e5ebf5;
+  z-index: 2;
+  box-shadow: 0 3px 5px rgb(0 0 0 / 0.65);
+}
+
+.arp2600m-root .m2600-key--black[data-pressed='true'] {
+  background: linear-gradient(to bottom, #4b7ec7 0%, #1e3a68 85%);
+}
+
+.arp2600m-root .m2600-key:focus-visible {
+  outline: 2px solid #a8cdfb;
+  outline-offset: -2px;
+  z-index: 4;
+}
+
+.arp2600m-root .m2600-key__hint {
+  font-size: 0.56rem;
+  font-weight: 800;
+  opacity: 0.82;
+}
+
+.arp2600m-root .m2600-key__note {
+  font-size: 0.5rem;
+  font-weight: 700;
+  opacity: 0.65;
+  margin-top: 1px;
+}
+
+.arp2600m-root .m2600-keys[data-hints='false'] .m2600-key__hint {
+  display: none;
+}
+
+/* ----------------------------------------------------------------------------
+ * Native Modal Dialogs (Docs & Save Patch)
+ * ---------------------------------------------------------------------------- */
+.arp2600m-root .m2600-dialog {
+  max-inline-size: min(900px, calc(100vw - 32px));
+  inline-size: 100%;
+  max-block-size: min(86dvb, 760px);
+  padding: 0;
+  border: 1.5px solid var(--m2600-line);
+  border-radius: var(--m2600-radius-md);
+  background: var(--m2600-toolbar);
+  color: var(--m2600-text);
+  box-shadow: 0 24px 56px rgb(0 0 0 / 0.68);
+  overflow: hidden;
+}
+
+.arp2600m-root .m2600-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.arp2600m-root .m2600-dialog::backdrop {
+  background: var(--m2600-backdrop);
+  backdrop-filter: blur(2px);
+}
+
+.arp2600m-root .m2600-dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-block-end: 1px solid var(--m2600-line-dim);
+  background: var(--m2600-panel);
+}
+
+.arp2600m-root .m2600-dialog__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.arp2600m-root .m2600-docs-tabs {
+  display: flex;
+  overflow-x: auto;
+  border-block-end: 1px solid var(--m2600-line-dim);
+  background: var(--m2600-panel-alt);
+}
+
+.arp2600m-root .m2600-docs-tab {
+  position: relative;
+  flex: none;
+  padding: 9px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--m2600-text-sec);
+  font-family: inherit;
+  font-size: var(--m2600-text-xs);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.arp2600m-root .m2600-docs-tab[aria-selected='true'] {
+  color: var(--m2600-accent-text);
+}
+
+.arp2600m-root .m2600-docs-tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--m2600-accent);
+}
+
+.arp2600m-root .m2600-docs-tab:focus-visible {
+  outline: 2px solid var(--m2600-focus);
+  outline-offset: -2px;
+}
+
+.arp2600m-root .m2600-docs-panels {
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+
+/* Keep hidden="until-found" panel shell unstyled (padding lives on inner wrapper) */
+.arp2600m-root .m2600-docs-panel {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.arp2600m-root .m2600-docs-panel-inner {
+  padding: 16px;
+  font-size: var(--m2600-text-sm);
+  line-height: 1.5;
+}
+
+.arp2600m-root .m2600-docs-flow-chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block: 10px;
+}
+
+.arp2600m-root .m2600-docs-flow-node {
+  flex: 1 1 140px;
+  padding: 8px 10px;
+  border: 1px solid var(--m2600-line-dim);
+  border-radius: var(--m2600-radius-sm);
+  background: var(--m2600-panel-alt);
+  font-size: var(--m2600-text-xs);
+}
+
+.arp2600m-root .m2600-docs-flow-node strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--m2600-accent-text);
+}
+
+.arp2600m-root .m2600-docs-flow-arrow {
+  font-weight: 800;
+  color: var(--m2600-line);
+}
+
+.arp2600m-root .m2600-docs-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin-block-start: 10px;
+}
+
+.arp2600m-root .m2600-docs-card {
+  padding: 12px;
+  border: 1px solid var(--m2600-line-dim);
+  border-radius: var(--m2600-radius-sm);
+  background: var(--m2600-panel-alt);
+}
+
+.arp2600m-root .m2600-docs-card h3 {
+  margin: 0 0 6px;
+  font-size: var(--m2600-text-sm);
+  color: var(--m2600-accent-text);
+}
+
+.arp2600m-root .m2600-docs-card ul {
+  margin: 0;
+  padding-inline-start: 18px;
+}
+
+.arp2600m-root .m2600-docs-card li + li {
+  margin-top: 4px;
+}
+
+.arp2600m-root .m2600-docs-table-wrap {
+  overflow-x: auto;
+}
+
+.arp2600m-root .m2600-docs-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-family: var(--m2600-font-mono);
+  font-size: 0.72rem;
+}
+
+.arp2600m-root .m2600-docs-table caption {
+  text-align: start;
+  font-family: var(--m2600-font-sans);
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--m2600-text-sec);
+}
+
+.arp2600m-root .m2600-docs-table th,
+.arp2600m-root .m2600-docs-table td {
+  padding: 5px 8px;
+  border-block-end: 1px solid var(--m2600-line-dim);
+  text-align: start;
+}
+
+.arp2600m-root .m2600-docs-table thead th {
+  background: var(--m2600-panel-alt);
+  color: var(--m2600-accent-text);
+}
+
+.arp2600m-root .m2600-docs-kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  border: 1px solid var(--m2600-line-dim);
+  border-radius: 3px;
+  background: var(--m2600-recess);
+  font-family: var(--m2600-font-mono);
+  font-size: 0.68rem;
+}
+
+/* ----------------------------------------------------------------------------
+ * Reduced Motion & Forced Colors Support
+ * ---------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .arp2600m-root *,
+  .arp2600m-root *::before,
+  .arp2600m-root *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .arp2600m-root .m2600-box,
+  .arp2600m-root .m2600-tb-btn,
+  .arp2600m-root .m2600-toggle__btn,
+  .arp2600m-root .m2600-select__btn,
+  .arp2600m-root .m2600-jack__socket,
+  .arp2600m-root .m2600-dialog {
+    border: 1px solid CanvasText;
+  }
+
+  .arp2600m-root .m2600-tb-btn[aria-pressed='true'],
+  .arp2600m-root .m2600-select__btn[aria-pressed='true'],
+  .arp2600m-root .m2600-seg__btn[aria-pressed='true'] {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+
+  .arp2600m-root :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

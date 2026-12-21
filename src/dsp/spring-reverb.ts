@@ -1,5 +1,8 @@
+export type SpringTankSize = 'full' | 'compact';
+
 /**
- * Stereo dual-spring physical-model reverb tank matching the ARP 2600 Accutronics spring unit:
+ * Stereo dual-spring physical-model reverb tank matching the ARP 2600 Accutronics spring unit
+ * (`'full'` for FS) or the shorter, brighter scaled-down tank in the ARP 2600 M (`'compact'`):
  * 4 cascaded dispersive all-pass filters (spring chirp) feeding two cross-coupled damped
  * comb delay lines with one-pole tank damping and DC high-pass filtering.
  */
@@ -20,9 +23,12 @@ export class SpringReverbTank {
   private combIdxL = 0;
   private combIdxR = 0;
 
-  // Tank damping (1-pole LPF) and DC blocker (1-pole HPF) state
+  // Tank damping (1-pole LPF), DC blocker (1-pole HPF), and feedback parameters
   private readonly dampCoeff: number;
   private readonly hpCoeff: number;
+  private readonly feedback: number;
+  private readonly crossCoupling: number;
+  private readonly allpassG: readonly [number, number, number, number];
   private dampL = 0;
   private dampR = 0;
   private hpPrevInL = 0;
@@ -33,26 +39,29 @@ export class SpringReverbTank {
   public outL = 0;
   public outR = 0;
 
-  constructor(sampleRate: number) {
+  constructor(sampleRate: number, size: SpringTankSize = 'full') {
     const sr = Number.isFinite(sampleRate) && sampleRate > 0 ? sampleRate : 48000;
+    const isCompact = size === 'compact';
 
-    // Prime-ish spring dispersion delays (~3.1ms, 4.7ms, 6.9ms, 9.3ms)
-    this.apBuf0 = new Float32Array(Math.max(8, Math.round(sr * 0.00313)));
-    this.apBuf1 = new Float32Array(Math.max(8, Math.round(sr * 0.00467)));
-    this.apBuf2 = new Float32Array(Math.max(8, Math.round(sr * 0.00689)));
-    this.apBuf3 = new Float32Array(Math.max(8, Math.round(sr * 0.00931)));
+    // Full: prime-ish dispersion (~3.1–9.3ms), comb (~34.7ms L, ~41.9ms R), darker ~3.6 kHz damping.
+    // Compact (2600 M): shorter spring path (~1.9–5.7ms), comb (~21.9ms L, ~26.7ms R), brighter ~5.2 kHz, tighter decay.
+    this.apBuf0 = new Float32Array(Math.max(8, Math.round(sr * (isCompact ? 0.00193 : 0.00313))));
+    this.apBuf1 = new Float32Array(Math.max(8, Math.round(sr * (isCompact ? 0.00289 : 0.00467))));
+    this.apBuf2 = new Float32Array(Math.max(8, Math.round(sr * (isCompact ? 0.00421 : 0.00689))));
+    this.apBuf3 = new Float32Array(Math.max(8, Math.round(sr * (isCompact ? 0.00571 : 0.00931))));
 
-    // Asymmetric dual spring tank lengths (~34.7ms L, ~41.9ms R)
-    this.combBufL = new Float32Array(Math.max(32, Math.round(sr * 0.03473)));
-    this.combBufR = new Float32Array(Math.max(32, Math.round(sr * 0.04189)));
+    this.combBufL = new Float32Array(Math.max(32, Math.round(sr * (isCompact ? 0.02189 : 0.03473))));
+    this.combBufR = new Float32Array(Math.max(32, Math.round(sr * (isCompact ? 0.02671 : 0.04189))));
 
-    // One-pole tank damping around ~3.6 kHz
-    const dampFc = Math.min(3600, sr * 0.35);
+    const dampFc = Math.min(isCompact ? 5200 : 3600, sr * 0.35);
     this.dampCoeff = 1 - Math.exp((-2 * Math.PI * dampFc) / sr);
 
-    // DC / sub-bass high-pass around ~55 Hz (classic spring roll-off + DC stability)
-    const hpFc = Math.min(55, sr * 0.05);
+    const hpFc = Math.min(isCompact ? 95 : 55, sr * 0.05);
     this.hpCoeff = Math.exp((-2 * Math.PI * hpFc) / sr);
+
+    this.feedback = isCompact ? 0.64 : 0.72;
+    this.crossCoupling = isCompact ? 0.16 : 0.18;
+    this.allpassG = isCompact ? [0.6, 0.56, 0.52, 0.49] : [0.62, 0.58, 0.55, 0.52];
   }
 
   public reset(): void {
@@ -91,16 +100,16 @@ export class SpringReverbTank {
     const safeIn = Number.isFinite(input) ? Math.tanh(input * 0.85) * 0.85 : 0;
 
     // 4 cascaded dispersive all-pass stages for metallic spring chirp
-    let x = this.stepAllpass(this.apBuf0, this.apIdx0, safeIn, 0.62);
+    let x = this.stepAllpass(this.apBuf0, this.apIdx0, safeIn, this.allpassG[0]);
     this.apIdx0 = (this.apIdx0 + 1) % this.apBuf0.length;
 
-    x = this.stepAllpass(this.apBuf1, this.apIdx1, x, 0.58);
+    x = this.stepAllpass(this.apBuf1, this.apIdx1, x, this.allpassG[1]);
     this.apIdx1 = (this.apIdx1 + 1) % this.apBuf1.length;
 
-    x = this.stepAllpass(this.apBuf2, this.apIdx2, x, 0.55);
+    x = this.stepAllpass(this.apBuf2, this.apIdx2, x, this.allpassG[2]);
     this.apIdx2 = (this.apIdx2 + 1) % this.apBuf2.length;
 
-    x = this.stepAllpass(this.apBuf3, this.apIdx3, x, 0.52);
+    x = this.stepAllpass(this.apBuf3, this.apIdx3, x, this.allpassG[3]);
     this.apIdx3 = (this.apIdx3 + 1) % this.apBuf3.length;
 
     // Read dual spring comb lines
@@ -120,9 +129,9 @@ export class SpringReverbTank {
     this.hpPrevInR = this.dampR;
     this.hpPrevOutR = hpR;
 
-    // Cross-coupled feedback (eigenvalue magnitude: 0.72 * sqrt(1 + 0.18^2) = 0.731 < 1)
-    const fb = 0.72;
-    const cross = 0.18;
+    // Cross-coupled feedback (stable for both full 0.72/0.18 and compact 0.64/0.16 tanks)
+    const fb = this.feedback;
+    const cross = this.crossCoupling;
     const nextL = Math.tanh(x * 0.7 + fb * (hpL + cross * hpR));
     const nextR = Math.tanh(x * 0.66 + fb * (hpR - cross * hpL));
 

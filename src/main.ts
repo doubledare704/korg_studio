@@ -1,13 +1,14 @@
 import './styles/studio-switcher.css';
 
 import { mountArp2600 } from './apps/arp2600-app.ts';
+import { mountArp2600m } from './apps/arp2600m-app.ts';
 import { mountMs20 } from './apps/ms20-app.ts';
 import { mountModwave } from './apps/modwave-app.ts';
 import { mountOpsix } from './apps/opsix-app.ts';
 import { mountWavestate } from './apps/wavestate-app.ts';
 import type { MountedSynth } from './apps/types.ts';
 
-type SynthId = 'arp2600' | 'ms20' | 'modwave' | 'opsix' | 'wavestate';
+type SynthId = 'arp2600' | 'arp2600m' | 'ms20' | 'modwave' | 'opsix' | 'wavestate';
 
 interface SynthDefinition {
   readonly id: SynthId;
@@ -30,6 +31,15 @@ const SYNTHS: readonly SynthDefinition[] = [
     accent: '#ff7a2b',
     title: 'Korg ARP 2600 — Semi-Modular Web Synthesizer',
     mount: mountArp2600,
+  },
+  {
+    id: 'arp2600m',
+    label: 'Korg ARP 2600 M',
+    tag: 'COMPACT / MOD CV',
+    subtitle: '60% compact desktop reissue with KBD CV-1/2, MOD CV, rotary preamp, and compact spring reverb',
+    accent: '#6ea0e6',
+    title: 'Korg ARP 2600 M — Compact Semi-Modular Web Synthesizer',
+    mount: mountArp2600m,
   },
   {
     id: 'ms20',
