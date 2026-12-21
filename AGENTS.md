@@ -1,4 +1,4 @@
-# AGENTS.md — Korg Analog Studio (`korg_arp2600/`)
+# AGENTS.md — Korg Studio (`korg_studio/`)
 
 Guide for coding agents working in this repository or adding new semi-modular web synthesizers alongside **Korg ARP 2600** and **Korg MS-20**.
 
@@ -27,10 +27,11 @@ The ARP 2600 was built first at the root of `src/`. Every **new** synth lives se
 
 ```text
 src/
-  main.ts                        # Studio host & top synth switcher (localStorage key: korg_studio_active_synth_v1)
-  styles/studio-switcher.css     # Scoped .studio-switcher-* bar styles
+  main.ts                        # Hash-routed studio hub (#/) & dedicated synth pages (#/<id>)
+  styles/studio-switcher.css     # Landing page hub & studio host styles
   apps/
     types.ts                     # MountedSynth { dispose(): void } interface
+    shared/                      # Reusable helpers (studio-utils, note-router, preset-controller, save-patch-dialog, cable-swatches)
     arp2600-app.ts               # Mountable ARP 2600 app wrapper
     ms20-app.ts                  # Mountable MS-20 app wrapper
 
@@ -62,7 +63,7 @@ tests/
   ms20.test.ts                   # MS-20 DSP, all 12 presets & storage tests
 ```
 
-> **Note:** Sibling folders outside `korg_arp2600/` (e.g., `../moog_matriarch/`) are separate projects. Do not modify them unless explicitly asked.
+> **Note:** Sibling folders outside `korg_studio/` (e.g., `../moog_matriarch/`) are separate projects. Do not modify them unless explicitly asked.
 
 ---
 
@@ -109,7 +110,7 @@ When adding a new synth `<id>` (e.g., `ms20`, `polysix`, `odyssey`), every resea
 | Companion keyboard & performance controls | `src/synths/<id>/ui/keyboard-ui.ts` | Key range matching hardware, wheels/buttons, QWERTY bindings (guarded against inputs/dialogs), shared arp/MIDI hooks |
 | Reference manual & normalled jack map | `src/synths/<id>/ui/docs-dialog.ts` | Native `<dialog closedby="any">` mounted **inside** `.<id>-root` so it inherits scoped theme styles |
 | Mount/unmount lifecycle adapter | `src/apps/<id>-app.ts` | Exports `mount<Id>(container): MountedSynth`; reuses `src/audio/arpeggiator.ts` & `src/audio/midi.ts`; disposes everything cleanly |
-| Switcher registration | `src/main.ts` | Add entry to `SYNTHS` array (`id`, `label`, `tag`, `title`, `mount`) |
+| Landing hub registration | `src/main.ts` | Add entry to `SYNTHS` array (`id`, `label`, `tag`, `subtitle`, `accent`, `title`, `mount`) |
 | Automated DSP, preset & storage tests | `tests/<id>.test.ts` | Unit tests for DSP physics/revisions, **every factory preset rendered end-to-end**, and JSON round-trip validation |
 
 ---
