@@ -48,6 +48,19 @@ npm run build      # Typecheck & production build to dist/
 npm run preview    # Preview dist/ locally
 ```
 
+## Deploy to Vercel
+
+Includes [vercel.json](vercel.json) (Vite build, `dist/` output, SPA fallback, immutable `/assets/` cache, and `microphone`/`midi` Permissions-Policy) and [.vercelignore](.vercelignore).
+
+```bash
+vercel login          # Sign in once
+vercel link --yes     # Link this directory to a Vercel project (creates .vercel/)
+vercel git connect    # Connect GitHub origin for automatic Preview & Production deploys
+vercel deploy --prod  # Optional manual production deploy
+```
+
+Once connected, pushes to `main` auto-deploy to Production and pull requests/branches get Preview deployments.
+
 ## Project Layout
 
 ```text
