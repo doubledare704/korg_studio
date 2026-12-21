@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Korg Analog Studio">
+  <rect width="64" height="64" rx="14" fill="#121419"/>
+  <rect x="3" y="3" width="58" height="58" rx="11" fill="none" stroke="#ff6b35" stroke-width="2.5" stroke-opacity="0.85"/>
+  <path d="M10 34 C15 34, 17 16, 23 16 C29 16, 30 48, 36 48 C42 48, 43 22, 48 22 C51 22, 52 34, 54 34" fill="none" stroke="#ff7a45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="48" cy="14" r="3.5" fill="#36d6a8"/>
+</svg>

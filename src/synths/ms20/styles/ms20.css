@@ -1,0 +1,2348 @@
+/* ============================================================================
+ * Korg MS-20 Web — Authentic Hardware Stylesheet
+ * Strictly scoped under .ms20-root (zero collisions with ARP 2600 globals).
+ * Contrast verified >= 4.5:1 text, >= 3:1 borders/tracks across all 3 themes.
+ * ============================================================================ */
+
+/* ----------------------------------------------------------------------------
+ * Root Container & Shared Design Tokens
+ * ---------------------------------------------------------------------------- */
+.ms20-root {
+  --ms20-font-sans: 'Inter', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ms20-font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --ms20-text-2xs: 0.625rem;
+  --ms20-text-xs: 0.6875rem;
+  --ms20-text-sm: 0.75rem;
+  --ms20-text-base: 0.875rem;
+  --ms20-text-lg: 1.0625rem;
+  --ms20-text-xl: 1.375rem;
+
+  --ms20-space-1: 0.25rem;
+  --ms20-space-2: 0.5rem;
+  --ms20-space-3: 0.75rem;
+  --ms20-space-4: 1rem;
+  --ms20-space-5: 1.25rem;
+
+  --ms20-radius-xs: 2px;
+  --ms20-radius-sm: 4px;
+  --ms20-radius-md: 6px;
+  --ms20-radius-lg: 10px;
+  --ms20-radius-pill: 999px;
+
+  --ms20-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ms20-dur-fast: 110ms;
+
+  --ms20-knob-size: 46px;
+  --ms20-knob-ring: 60px;
+  --ms20-knob-col-min: 74px;
+
+  --ms20-jack-metal-hi: #cfd5dd;
+  --ms20-jack-metal-mid: #8b94a0;
+  --ms20-jack-metal-dark: #434a54;
+  --ms20-jack-bore: #090a0d;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100%;
+  inline-size: 100%;
+  font-family: var(--ms20-font-sans);
+  font-size: var(--ms20-text-base);
+  line-height: 1.35;
+  color: var(--ms20-text);
+  background: var(--ms20-studio);
+  scrollbar-color: var(--ms20-scrollbar-thumb) var(--ms20-scrollbar-track);
+}
+
+.ms20-root,
+.ms20-root *,
+.ms20-root *::before,
+.ms20-root *::after {
+  box-sizing: border-box;
+}
+
+.ms20-root * {
+  scrollbar-color: var(--ms20-scrollbar-thumb) var(--ms20-scrollbar-track);
+}
+
+.ms20-root ::selection {
+  background-color: var(--ms20-accent);
+  color: var(--ms20-on-accent);
+}
+
+/* ----------------------------------------------------------------------------
+ * Theme 1: Classic Black (Default)
+ * Text #f4f5f7 on #1c1e22 = 15.5:1 | Accent #f5a623 on #1c1e22 = 8.3:1
+ * Track #737b88 on #1c1e22 = 4.0:1 | Panel border #78808c on #1c1e22 = 4.3:1
+ * ---------------------------------------------------------------------------- */
+.ms20-root,
+.ms20-root[data-ms20-theme='black'] {
+  color-scheme: dark;
+
+  --ms20-studio: #0c0d10;
+  --ms20-toolbar: #101114;
+  --ms20-chassis: #141518;
+  --ms20-plate: #1c1e22;
+  --ms20-plate-alt: #23262b;
+  --ms20-recess: #0c0d10;
+  --ms20-control: #24272d;
+  --ms20-control-hover: #2f333b;
+  --ms20-keybed: #0e1013;
+
+  --ms20-text: #f4f5f7;
+  --ms20-text-sec: #d0d5dd;
+  --ms20-text-muted: #aeb6c2;
+  --ms20-accent: #f5a623;
+  --ms20-accent-text: #ffc259;
+  --ms20-accent-soft: rgb(245 166 35 / 0.16);
+  --ms20-accent-glow: rgb(245 166 35 / 0.55);
+  --ms20-on-accent: #141518;
+  --ms20-focus: #ffc259;
+
+  --ms20-silkscreen: #e8ecf2;
+  --ms20-silkscreen-dim: rgb(244 245 247 / 0.42);
+  --ms20-border: #78808c;
+  --ms20-border-strong: #d4d8df;
+  --ms20-border-subtle: #5a616b;
+  --ms20-knob-track: #737b88;
+  --ms20-knob-cap: #121316;
+  --ms20-knob-cap-hi: #2b2f36;
+  --ms20-knob-pointer: #f4f5f7;
+  --ms20-led-off: #272b32;
+  --ms20-led-peak: #ff4f4f;
+
+  --ms20-badge-out-bg: #f5a623;
+  --ms20-badge-out-fg: #141518;
+  --ms20-badge-in-bg: #0c0d10;
+  --ms20-badge-in-fg: #f4f5f7;
+  --ms20-compat: #ffc259;
+
+  --ms20-scope-bg: #070a09;
+  --ms20-scope-grid: rgb(245 166 35 / 0.16);
+  --ms20-scope-trace: #f5a623;
+
+  --ms20-scrollbar-thumb: #6f7785;
+  --ms20-scrollbar-track: #141518;
+  --ms20-dialog-backdrop: rgb(6 7 10 / 0.78);
+  --ms20-chassis-shadow: 0 22px 48px rgb(0 0 0 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.08);
+  --ms20-plate-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 1px 3px rgb(0 0 0 / 0.45);
+  --ms20-cap-shadow: 0 4px 8px rgb(0 0 0 / 0.75), inset 0 1px 0 rgb(255 255 255 / 0.18);
+  --ms20-screw: radial-gradient(circle at 35% 35%, #6d737e, #25282e 70%);
+}
+
+/* ----------------------------------------------------------------------------
+ * Theme 2: MS-20 FS Khaki Green
+ * Text #f7f9f5 on #4a5743 = 7.2:1 | Accent text #ffd778 on #4a5743 = 5.6:1
+ * Track #b3bea8 on #4a5743 = 4.0:1 | Panel border #c2cbb9 on #4a5743 = 4.6:1
+ * ---------------------------------------------------------------------------- */
+.ms20-root[data-ms20-theme='khaki'] {
+  color-scheme: dark;
+
+  --ms20-studio: #242b21;
+  --ms20-toolbar: #2b3426;
+  --ms20-chassis: #3f4b39;
+  --ms20-plate: #4a5743;
+  --ms20-plate-alt: #424f3c;
+  --ms20-recess: #1e241b;
+  --ms20-control: #2d3629;
+  --ms20-control-hover: #384333;
+  --ms20-keybed: #22291f;
+
+  --ms20-text: #f7f9f5;
+  --ms20-text-sec: #edf2e9;
+  --ms20-text-muted: #d4dccd;
+  --ms20-accent: #ffbe3b;
+  --ms20-accent-text: #ffd778;
+  --ms20-accent-soft: rgb(255 190 59 / 0.22);
+  --ms20-accent-glow: rgb(255 190 59 / 0.58);
+  --ms20-on-accent: #1e241b;
+  --ms20-focus: #ffe08a;
+
+  --ms20-silkscreen: #f3f6ef;
+  --ms20-silkscreen-dim: rgb(247 249 245 / 0.45);
+  --ms20-border: #c2cbb9;
+  --ms20-border-strong: #eef2ea;
+  --ms20-border-subtle: #99a68e;
+  --ms20-knob-track: #b3bea8;
+  --ms20-knob-cap: #171b15;
+  --ms20-knob-cap-hi: #30372d;
+  --ms20-knob-pointer: #f7f9f5;
+  --ms20-led-off: #262e22;
+  --ms20-led-peak: #ff6b6b;
+
+  --ms20-badge-out-bg: #ffbe3b;
+  --ms20-badge-out-fg: #1e241b;
+  --ms20-badge-in-bg: #1e241b;
+  --ms20-badge-in-fg: #f7f9f5;
+  --ms20-compat: #ffe08a;
+
+  --ms20-scope-bg: #11160f;
+  --ms20-scope-grid: rgb(255 190 59 / 0.2);
+  --ms20-scope-trace: #ffbe3b;
+
+  --ms20-scrollbar-thumb: #b3bea8;
+  --ms20-scrollbar-track: #2b3426;
+  --ms20-dialog-backdrop: rgb(14 18 12 / 0.78);
+  --ms20-chassis-shadow: 0 22px 48px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.14);
+  --ms20-plate-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), 0 1px 3px rgb(0 0 0 / 0.32);
+  --ms20-cap-shadow: 0 4px 8px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.2);
+  --ms20-screw: radial-gradient(circle at 35% 35%, #a2ab98, #384033 70%);
+}
+
+/* ----------------------------------------------------------------------------
+ * Theme 3: MS-20 FS White
+ * Text #181a1f on #f2f3f5 = 15.8:1 | Accent text #a61e1e on #f2f3f5 = 6.5:1
+ * Track #6e7685 on #f2f3f5 = 4.2:1 | Panel border #565e6b on #f2f3f5 = 5.9:1
+ * Crimson LED #c92a2a with #ffffff text = 5.5:1
+ * ---------------------------------------------------------------------------- */
+.ms20-root[data-ms20-theme='white'] {
+  color-scheme: light;
+
+  --ms20-studio: #d2d6dd;
+  --ms20-toolbar: #dfe3e9;
+  --ms20-chassis: #e6e8ec;
+  --ms20-plate: #f2f3f5;
+  --ms20-plate-alt: #e9ebef;
+  --ms20-recess: #dfe3e8;
+  --ms20-control: #ffffff;
+  --ms20-control-hover: #e5e8ed;
+  --ms20-keybed: #181a1f;
+
+  --ms20-text: #181a1f;
+  --ms20-text-sec: #2d3139;
+  --ms20-text-muted: #4b5260;
+  --ms20-accent: #c92a2a;
+  --ms20-accent-text: #a61e1e;
+  --ms20-accent-soft: rgb(201 42 42 / 0.14);
+  --ms20-accent-glow: rgb(201 42 42 / 0.42);
+  --ms20-on-accent: #ffffff;
+  --ms20-focus: #a61e1e;
+
+  --ms20-silkscreen: #181a1f;
+  --ms20-silkscreen-dim: rgb(24 26 31 / 0.34);
+  --ms20-border: #565e6b;
+  --ms20-border-strong: #1e2128;
+  --ms20-border-subtle: #98a0ae;
+  --ms20-knob-track: #6e7685;
+  --ms20-knob-cap: #1a1c21;
+  --ms20-knob-cap-hi: #343841;
+  --ms20-knob-pointer: #ffffff;
+  --ms20-led-off: #c8cdd6;
+  --ms20-led-peak: #a61e1e;
+
+  --ms20-badge-out-bg: #c92a2a;
+  --ms20-badge-out-fg: #ffffff;
+  --ms20-badge-in-bg: #181a1f;
+  --ms20-badge-in-fg: #f2f3f5;
+  --ms20-compat: #a61e1e;
+
+  --ms20-scope-bg: #14171c;
+  --ms20-scope-grid: rgb(255 107 107 / 0.2);
+  --ms20-scope-trace: #ff6b6b;
+
+  --ms20-scrollbar-thumb: #6e7685;
+  --ms20-scrollbar-track: #dfe3e9;
+  --ms20-dialog-backdrop: rgb(16 18 24 / 0.62);
+  --ms20-chassis-shadow: 0 20px 44px rgb(16 18 24 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.85);
+  --ms20-plate-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(16 18 24 / 0.12);
+  --ms20-cap-shadow: 0 4px 8px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.22);
+  --ms20-screw: radial-gradient(circle at 35% 35%, #ffffff, #88909c 75%);
+}
+
+/* Visually hidden helper scoped inside .ms20-root */
+.ms20-root .ms20-sr-only:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  inline-size: 1px !important;
+  block-size: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * Toolbar & Studio Header
+ * ---------------------------------------------------------------------------- */
+.ms20-root .ms20-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: safe center;
+  gap: var(--ms20-space-2) var(--ms20-space-3);
+  padding: var(--ms20-space-2) var(--ms20-space-4);
+  background: var(--ms20-toolbar);
+  border-block-end: 1px solid var(--ms20-border);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.28);
+}
+
+.ms20-root .ms20-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-inline-end: var(--ms20-space-3);
+  border-inline-end: 1px solid var(--ms20-border-subtle);
+}
+
+.ms20-root .ms20-brand__row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ms20-space-2);
+}
+
+.ms20-root .ms20-brand__korg {
+  font-size: var(--ms20-text-xs);
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: var(--ms20-accent-text);
+  text-transform: uppercase;
+}
+
+.ms20-root .ms20-brand__title {
+  margin: 0;
+  font-size: var(--ms20-text-lg);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.05;
+  color: var(--ms20-text);
+}
+
+.ms20-root .ms20-brand__sub {
+  font-family: var(--ms20-font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.09em;
+  color: var(--ms20-text-muted);
+  text-transform: uppercase;
+}
+
+.ms20-root .ms20-topbar__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: safe center;
+  gap: 6px;
+}
+
+.ms20-root .ms20-topbar__group--end {
+  margin-inline-start: auto;
+}
+
+.ms20-root .ms20-topbar__label {
+  font-size: var(--ms20-text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ms20-text-muted);
+}
+
+.ms20-root .ms20-tb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-block-size: 30px;
+  padding: 4px 10px;
+  border: 1px solid var(--ms20-border);
+  border-radius: var(--ms20-radius-sm);
+  background: var(--ms20-control);
+  color: var(--ms20-text);
+  font-size: var(--ms20-text-xs);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--ms20-dur-fast) var(--ms20-ease),
+    border-color var(--ms20-dur-fast) var(--ms20-ease);
+}
+
+.ms20-root .ms20-tb-btn[hidden] {
+  display: none;
+}
+
+.ms20-root .ms20-tb-btn:hover {
+  background: var(--ms20-control-hover);
+  border-color: var(--ms20-border-strong);
+}
+
+.ms20-root .ms20-tb-btn:focus-visible {
+  outline: 2px solid var(--ms20-focus);
+  outline-offset: 2px;
+}
+
+.ms20-root .ms20-tb-btn[aria-pressed='true'] {
+  background: var(--ms20-accent-soft);
+  border-color: var(--ms20-accent);
+  color: var(--ms20-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ms20-root .ms20-tb-btn--power {
+  letter-spacing: 0.05em;
+  border-color: var(--ms20-border-strong);
+}
+
+.ms20-root .ms20-tb-btn--power[aria-pressed='true'] {
+  background: var(--ms20-accent);
+  color: var(--ms20-on-accent);
+  border-color: var(--ms20-border-strong);
+  box-shadow: 0 0 12px var(--ms20-accent-glow);
+  text-decoration: none;
+}
+
+.ms20-root .ms20-tb-select {
+  min-block-size: 30px;
+  max-inline-size: 210px;
+  padding: 3px 8px;
+  border: 1px solid var(--ms20-border);
+  border-radius: var(--ms20-radius-sm);
+  background: var(--ms20-recess);
+  color: var(--ms20-text);
+  font-size: var(--ms20-text-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ms20-root .ms20-tb-select:focus-visible {
+  outline: 2px solid var(--ms20-focus);
+  outline-offset: 2px;
+}
+
+.ms20-root .ms20-cable-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ms20-root .ms20-swatch {
+  inline-size: 18px;
+  block-size: 18px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--ms20-border);
+  cursor: pointer;
+}
+
+.ms20-root .ms20-swatch[aria-pressed='true'] {
+  border-color: var(--ms20-border-strong);
+  outline: 2px solid var(--ms20-focus);
+  outline-offset: 1px;
+}
+
+.ms20-root .ms20-swatch:focus-visible {
+  outline: 2px solid var(--ms20-focus);
+  outline-offset: 2px;
+}
+
+/* ----------------------------------------------------------------------------
+ * Scope Bar & Output Meters
+ * ---------------------------------------------------------------------------- */
+.ms20-root .ms20-scope-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ms20-space-3);
+  padding: var(--ms20-space-2) var(--ms20-space-4);
+  background: var(--ms20-chassis);
+  border-block-end: 1px solid var(--ms20-border);
+}
+
+.ms20-root .ms20-scope-bar[hidden] {
+  display: none;
+}
+
+.ms20-root .ms20-scope-screen {
+  position: relative;
+  block-size: 64px;
+  inline-size: 100%;
+  border: 1px solid var(--ms20-border-strong);
+  border-radius: var(--ms20-radius-sm);
+  background: var(--ms20-scope-bg);
+  overflow: hidden;
+  box-shadow: inset 0 2px 10px rgb(0 0 0 / 0.7);
+}
+
+.ms20-root .ms20-scope-screen canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.ms20-root .ms20-meter-group {
+  display: flex;
+  align-items: center;
+  gap: var(--ms20-space-3);
+  font-family: var(--ms20-font-mono);
+  font-size: var(--ms20-text-xs);
+  color: var(--ms20-text-sec);
+}
+
+.ms20-root .ms20-meter {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-inline-size: 108px;
+}
+
+.ms20-root .ms20-meter__bar {
+  block-size: 8px;
+  inline-size: 100%;
+  border-radius: var(--ms20-radius-pill);
+  border: 1px solid var(--ms20-border);
+  background: var(--ms20-recess);
+  overflow: hidden;
+}
+
+.ms20-root .ms20-meter__fill {
+  block-size: 100%;
+  inline-size: calc(var(--ms20-meter-val, 0) * 100%);
+  background: var(--ms20-accent);
+  transition: inline-size 50ms linear;
+}
+
+/* ----------------------------------------------------------------------------
+ * Slanted MS-20 Chassis & Split Faceplate (Left Knobs | Right Patchbay)
+ * ---------------------------------------------------------------------------- */
+.ms20-root .ms20-rack-scroll {
+  overflow-x: auto;
+  padding: var(--ms20-space-3) var(--ms20-space-4) var(--ms20-space-2);
+}
+
+.ms20-root .ms20-chassis {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ms20-space-2);
+  min-inline-size: 0;
+  max-inline-size: 1600px;
+  margin-inline: auto;
+  padding: 12px 14px 20px;
+  border: 2px solid var(--ms20-border-strong);
+  border-radius: var(--ms20-radius-md);
+  background: var(--ms20-chassis);
+  box-shadow: var(--ms20-chassis-shadow);
+}
+
+/* Subtle anodized horizontal sheen + corner mounting screws */
+.ms20-root .ms20-chassis::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.04) 0%,
+    transparent 24%,
+    transparent 76%,
+    rgb(0 0 0 / 0.14) 100%
+  );
+}
+
+.ms20-root .ms20-panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(840px, 1.85fr) minmax(404px, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+
+.ms20-root .ms20-panel__left {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.ms20-root .ms20-panel__right {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-inline-size: 0;
+  padding: 8px;
+  border: 1.5px solid var(--ms20-silkscreen);
+  border-radius: var(--ms20-radius-sm);
+  background: var(--ms20-plate-alt);
+  box-shadow: var(--ms20-plate-shadow);
+}
+
+.ms20-root .ms20-patchbay-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ms20-space-2);
+  padding-block-end: 4px;
+  border-block-end: 1px solid var(--ms20-silkscreen-dim);
+}
+
+.ms20-root .ms20-patchbay-head__title {
+  margin: 0;
+  font-family: var(--ms20-font-mono);
+  font-size: var(--ms20-text-xs);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ms20-text);
+}
+
+.ms20-root .ms20-patchbay-head__sub {
+  font-family: var(--ms20-font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.06em;
+  color: var(--ms20-text-muted);
+  text-transform: uppercase;
+}
+
+/* Left faceplate silkscreen rows */
+.ms20-root .ms20-row {
+  display: grid;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.ms20-root .ms20-row--top {
+  grid-template-columns: minmax(248px, 1.32fr) minmax(182px, 1.0fr) minmax(194px, 1.05fr) minmax(168px, 0.85fr);
+}
+
+.ms20-root .ms20-row--mid {
+  grid-template-columns: minmax(170px, 0.56fr) minmax(324px, 1fr) minmax(324px, 1fr);
+}
+
+.ms20-root .ms20-row--bot {
+  grid-template-columns: minmax(170px, 0.7fr) minmax(248px, 1.0fr) minmax(402px, 1.62fr);
+}
+
+/* Module boxes with crisp white MS-20 silkscreen frame */
+.ms20-root .ms20-module {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-inline-size: 0;
+  padding: 8px 9px 10px;
+  border: 1.5px solid var(--ms20-silkscreen);
+  border-radius: var(--ms20-radius-sm);
+  background: var(--ms20-plate);
+  box-shadow: var(--ms20-plate-shadow);
+}
+
+.ms20-root .ms20-module__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-block-end: 4px;
+  border-block-end: 1px solid var(--ms20-silkscreen-dim);
+}
+
+.ms20-root .ms20-module__title {
+  margin: 0;
+  font-family: var(--ms20-font-mono);
+  font-size: var(--ms20-text-xs);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ms20-text);
+  white-space: nowrap;
+}
+
+.ms20-root .ms20-module__tag {
+  font-family: var(--ms20-font-mono);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ms20-text-muted);
+  white-space: nowrap;
+}
+
+.ms20-root .ms20-module__body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 8px 6px;
+  flex: 1 1 auto;
+}
+
+.ms20-root .ms20-module__body--stack {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ms20-root .ms20-knob-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--ms20-knob-col-min), 1fr));
+  gap: 8px 4px;
+  align-items: start;
+  justify-items: center;
+  inline-size: 100%;
+}
+
+.ms20-root .ms20-knob-row--2 {
+  grid-template-columns: repeat(2, minmax(var(--ms20-knob-col-min), 1fr));
+}
+
+.ms20-root .ms20-knob-row--3 {
+  grid-template-columns: repeat(3, minmax(var(--ms20-knob-col-min), 1fr));
+}
+
+.ms20-root .ms20-knob-row--4 {
+  grid-template-columns: repeat(4, minmax(var(--ms20-knob-col-min), 1fr));
+}
+
+.ms20-root .ms20-knob-row--5 {
+  grid-template-columns: repeat(5, minmax(var(--ms20-knob-col-min), 1fr));
+}
+
+/* ESP full-width strip on bottom of left panel */
+.ms20-root .ms20-esp-strip {
+  display: grid;
+  grid-template-columns: minmax(148px, 1.35fr) repeat(5, minmax(var(--ms20-knob-col-min), 1fr)) auto;
+  align-items: start;
+  justify-items: center;
+  gap: 8px 6px;
+  inline-size: 100%;
+}
+
+.ms20-root .ms20-esp-leds {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  align-self: center;
+  padding-inline-start: 6px;
+  border-inline-start: 1px solid var(--ms20-silkscreen-dim);
+}
+
+/* Silkscreen signal-flow separator arrow row inside modules header area */
+.ms20-root .ms20-master-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block-start: 2px;
+  border-block-start: 1px dashed var(--ms20-silkscreen-dim);
+}
+
+.ms20-root .ms20-flow-hint {
+  font-family: var(--ms20-font-mono);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ms20-accent-text);
+  text-transform: uppercase;
+}
+
+/* ----------------------------------------------------------------------------
+ * Accessible Rotary Knob (Fluted Bakelite Cap + CSS Conic Arc + Native Range)
+ * ---------------------------------------------------------------------------- */
+.ms20-root .ms20-knob {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-inline-size: var(--ms20-knob-col-min);
+  max-inline-size: 104px;
+  inline-size: 100%;
+  user-select: none;
+}
+
+.ms20-root .ms20-ctrl-label {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  inline-size: 100%;
+  min-block-size: 2.3em;
+  padding-inline: 2px;
+  font-family: var(--ms20-font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+  text-transform: uppercase;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ms20-text-sec);
+  cursor: pointer;
+}
+
+.ms20-root .ms20-knob__dial {
+  --knob-norm: 0;
+  --knob-angle: -135deg;
+  --knob-sweep: calc(var(--knob-norm) * 270deg);
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: var(--ms20-knob-ring);
+  block-size: var(--ms20-knob-ring);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Focus ring sits cleanly on the dial when the native range input is focused */
+.ms20-root .ms20-knob__dial:has(.ms20-knob__input:focus-visible) {
+  outline: 2.5px solid var(--ms20-focus);
+  outline-offset: 2px;
+}
+
+/* Calibrated MS-20 outer tick ring */
+.ms20-root .ms20-knob__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: repeating-conic-gradient(
+    from -135deg,
+    var(--ms20-silkscreen) 0deg 2deg,
+    transparent 2deg 27deg
+  );
+  -webkit-mask-image: conic-gradient(from -135deg, #000 0deg 272deg, transparent 272deg 360deg),
+    radial-gradient(circle, transparent 66%, #000 68%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: conic-gradient(from -135deg, #000 0deg 272deg, transparent 272deg 360deg),
+    radial-gradient(circle, transparent 66%, #000 68%, #000 100%);
+  mask-composite: intersect;
+  opacity: 0.72;
+}
+
+/* Active glowing conic-gradient LED arc */
+.ms20-root .ms20-knob__arc {
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(
+    from -135deg,
+    var(--ms20-accent) 0deg var(--knob-sweep),
+    var(--ms20-knob-track) var(--knob-sweep) 270deg,
+    transparent 270deg 360deg
+  );
+  -webkit-mask-image: radial-gradient(circle, transparent 64%, #000 66%, #000 96%, transparent 98%);
+  mask-image: radial-gradient(circle, transparent 64%, #000 66%, #000 96%, transparent 98%);
+}
+
+.ms20-root .ms20-knob[data-bipolar='true'] .ms20-knob__arc {
+  --knob-start: min(135deg, var(--knob-sweep));
+  --knob-end: max(135deg, var(--knob-sweep));
+
+  background: conic-gradient(
+    from -135deg,
+    var(--ms20-knob-track) 0deg var(--knob-start),
+    var(--ms20-accent) var(--knob-start) var(--knob-end),
+    var(--ms20-knob-track) var(--knob-end) 270deg,
+    transparent 270deg 360deg
+  );
+}
+
+/* Fluted Bakelite rotary knob cap with crisp white pointer line */
+.ms20-root .ms20-knob__cap {
+  position: relative;
+  inline-size: var(--ms20-knob-size);
+  block-size: var(--ms20-knob-size);
+  border-radius: 50%;
+  border: 1.5px solid var(--ms20-border-strong);
+  background:
+    radial-gradient(circle at 32% 28%, var(--ms20-knob-cap-hi) 0%, var(--ms20-knob-cap) 68%, #07080a 100%);
+  box-shadow: var(--ms20-cap-shadow);
+  transform: rotate(var(--knob-angle));
+  transition: box-shadow var(--ms20-dur-fast) var(--ms20-ease);
+  pointer-events: none;
+}
+
+.ms20-root .ms20-knob__dial:hover .ms20-knob__cap {
+  border-color: var(--ms20-accent);
+  box-shadow: var(--ms20-cap-shadow), 0 0 10px var(--ms20-accent-glow);
+}
+
+.ms20-root .ms20-knob__flutes {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgb(255 255 255 / 0.16) 0deg 5deg,
+    transparent 5deg 16deg,
+    rgb(0 0 0 / 0.55) 16deg 22deg,
+    transparent 22deg 30deg
+  );
+  -webkit-mask-image: radial-gradient(circle, transparent 58%, #000 62%, #000 100%);
+  mask-image: radial-gradient(circle, transparent 58%, #000 62%, #000 100%);
+}
+
+/* Center aluminum-satin cap bevel + crisp white pointer line */
+.ms20-root .ms20-knob__cap::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: radial-gradient(circle at 35% 32%, rgb(255 255 255 / 0.14), rgb(0 0 0 / 0.45) 75%);
+}
+
+.ms20-root .ms20-knob__pointer {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 50%;
+  inline-size: 3px;
+  block-size: 16px;
+  transform: translateX(-50%);
+  border-radius: 1.5px;
+  background: var(--ms20-knob-pointer);
+  box-shadow: 0 0 2px rgb(0 0 0 / 0.9);
+}
+
+/* Transparent vertical native <input type="range"> overlay */
+.ms20-root input[type='range'].ms20-knob__input {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  cursor: ns-resize;
+  touch-action: none;
+  appearance: none;
+}
+
+.ms20-root .ms20-ctrl-readout {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 74px;
+  padding: 2px 3px;
+  border: 1px solid var(--ms20-border-subtle);
+  border-radius: var(--ms20-radius-xs);
+  background: var(--ms20-recess);
+  color: var(--ms20-accent-text);
+  font-family: var(--ms20-font-mono);
+  font-size: 0.58rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ----------------------------------------------------------------------------
+ * Rotary-Style Segmented Selectors & Hardware Toggle Switch
+ * ---------------------------------------------------------------------------- */
+.ms20-root .ms20-select {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.ms20-root .ms20-select .ms20-ctrl-label {
+  min-block-size: 1.5em;
+}
+
+.ms20-root .ms20-select__group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  inline-size: 100%;
+  border: 1px solid var(--ms20-border);
+  border-radius: var(--ms20-radius-sm);
+  background: var(--ms20-recess);
+  overflow: hidden;
+}
+
+.ms20-root .ms20-select__btn {
+  flex: 1 1 auto;
+  min-block-size: 24px;
+  padding: 2px 5px;
+  border: 0;
+  border-inline-end: 1px solid var(--ms20-border-subtle);
+  background: transparent;
+  color: var(--ms20-text-sec);
+  font-family: var(--ms20-font-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--ms20-dur-fast) var(--ms20-ease),
+    color var(--ms20-dur-fast) var(--ms20-ease);
+}
+
+.ms20-root .ms20-select__btn:last-child {
+  border-inline-end: 0;
+}
+
+.ms20-root .ms20-select__btn:hover {
+  background: var(--ms20-control-hover);
+  color: var(--ms20-text);
+}
+
+.ms20-root .ms20-select__btn[aria-pressed='true'] {
+  background: var(--ms20-accent);
+  color: var(--ms20-on-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 2px;
+}
+
+.ms20-root .ms20-select__btn:focus-visible {
+  position: relative;
+  z-index: 2;
+  outline: 2px solid var(--ms20-focus);
+  outline-offset: -2px;
+}
+
+.ms20-root .ms20-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  inline-size: 100%;
+}
+
+.ms20-root .ms20-toggle .ms20-ctrl-label {
+  min-block-size: 1.3em;
+}
+
+.ms20-root .ms20-toggle__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-block-size: 30px;
+  inline-size: 100%;
+  padding: 4px 8px;
+  border: 1.5px solid var(--ms20-border-strong);
+  border-radius: var(--ms20-radius-sm);
+  background: var(--ms20-control);
+  color: var(--ms20-text);
+  font-family: var(--ms20-font-mono);
+  font-size: 0.61rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 1px 2px rgb(0 0 0 / 0.3);
+}
+
+.ms20-root .ms20-toggle__btn:hover {
+  background: var(--ms20-control-hover);
+  border-color: var(--ms20-accent);
+}
+
+.ms20-root .ms20-toggle__btn:focus-visible {
+  outline: 2px solid var(--ms20-focus);
+  outline-offset: 2px;
+}
+
+.ms20-root .ms20-toggle__bat {
+  position: relative;
+  inline-size: 24px;
+  block-size: 12px;
+  padding: 1px;
+  border: 1px solid var(--ms20-border-strong);
+  border-radius: var(--ms20-radius-pill);
+  background: var(--ms20-recess);
+  flex-shrink: 0;
+}
+
+.ms20-root .ms20-toggle__bat::before {
+  content: '';
+  display: block;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--ms20-text);
+  transition: transform var(--ms20-dur-fast) var(--ms20-ease), background-color var(--ms20-dur-fast) var(--ms20-ease);
+}
+
+.ms20-root .ms20-toggle__btn[aria-pressed='true'] {
+  border-color: var(--ms20-accent);
+  background: var(--ms20-accent-soft);
+}
+
+.ms20-root .ms20-toggle__btn[aria-pressed='true'] .ms20-toggle__bat::before {
+  transform: translateX(12px);
+  border-radius: 1.5px;
+  background: var(--ms20-accent);
+  box-shadow: 0 0 6px var(--ms20-accent-glow);
+}
+
+.ms20-root .ms20-toggle__btn[aria-pressed='true'] .ms20-toggle__text {
+  color: var(--ms20-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ----------------------------------------------------------------------------
+ * Hardware LEDs (Shape + Contrast + Glow)
+ * ---------------------------------------------------------------------------- */
+.ms20-root .ms20-led {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--ms20-font-mono);
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--ms20-text-muted);
+  white-space: nowrap;
+}
+
+.ms20-root .ms20-led__lamp {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 11px;
+  block-size: 11px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ms20-border-strong);
+  background: var(--ms20-led-off);
+  transition: background-color 60ms linear, box-shadow 60ms linear;
+}
+
+.ms20-root .ms20-led__lamp::after {
+  content: '';
+  inline-size: 3px;
+  block-size: 3px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.ms20-root .ms20-led[data-on='true'] {
+  color: var(--ms20-accent-text);
+}
+
+.ms20-root .ms20-led[data-on='true'] .ms20-led__lamp {
+  background: var(--ms20-accent);
+  border-color: var(--ms20-border-strong);
+  box-shadow: 0 0 9px var(--ms20-accent-glow);
+}
+
+.ms20-root .ms20-led[data-on='true'] .ms20-led__lamp::after {
+  background: var(--ms20-on-accent);
+}
+
+.ms20-root .ms20-led--peak[data-on='true'] .ms20-led__lamp {
+  background: var(--ms20-led-peak);
+  box-shadow: 0 0 9px color-mix(in oklab, var(--ms20-led-peak) 65%, transparent);
+}
+
+.ms20-root .ms20-led--meter .ms20-led__lamp {
+  background: color-mix(
+    in oklab,
+    var(--ms20-accent) calc(var(--ms20-led-level, 0) * 100%),
+    var(--ms20-led-off)
+  );
+  box-shadow: 0 0 calc(var(--ms20-led-level, 0) * 10px) var(--ms20-accent-glow);
+}
+
+/* ----------------------------------------------------------------------------
+ * Right-Side 35-Jack Schematic Patchbay Boxes & Connectors
+ * ---------------------------------------------------------------------------- */
+.ms20-root .ms20-patch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-content: start;
+}
+
+.ms20-root .ms20-patch-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-inline-size: 0;
+  padding: 6px 6px 7px;
+  border: 1.5px solid var(--ms20-silkscreen);
+  border-radius: var(--ms20-radius-xs);
+  background: var(--ms20-plate);
+}
+
+.ms20-root .ms20-patch-box--wide {
+  grid-column: 1 / -1;
+}
+
+.ms20-root .ms20-patch-box__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding-block-end: 3px;
+  border-block-end: 1px solid var(--ms20-silkscreen-dim);
+}
+
+.ms20-root .ms20-patch-box__title {
+  margin: 0;
+  font-family: var(--ms20-font-mono);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ms20-text);
+}
+
+.ms20-root .ms20-patch-box__flow {
+  font-family: var(--ms20-font-mono);
+  font-size: 0.5rem;
+  font-weight: 700;
+  color: var(--ms20-accent-text);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.ms20-root .ms20-jack-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px 2px;
+  justify-items: center;
+  align-items: start;
+}
+
+.ms20-root .ms20-jack-grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ms20-root .ms20-jack-grid--6wide {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+/* Silkscreen arrow strip linking patchbay rows */
+.ms20-root .ms20-patch-arrows {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 1px 4px;
+  font-family: var(--ms20-font-mono);
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ms20-text-muted);
+  text-transform: uppercase;
+}
+
+.ms20-root .ms20-patch-arrows span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.ms20-root .ms20-patch-arrows strong {
+  color: var(--ms20-accent-text);
+}
+
+/* Individual 3.5 mm hex nut jack */
+.ms20-root .ms20-jack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  inline-size: 100%;
+  min-inline-size: 52px;
+  min-block-size: 54px;
+  padding: 3px 2px 2px;
+  border: 1px solid transparent;
+  border-radius: var(--ms20-radius-sm);
+  background: transparent;
+  color: var(--ms20-text);
+  cursor: crosshair;
+  user-select: none;
+  touch-action: none;
+  transition:
+    border-color var(--ms20-dur-fast) var(--ms20-ease),
+    background-color var(--ms20-dur-fast) var(--ms20-ease),
+    opacity var(--ms20-dur-fast) var(--ms20-ease);
+}
+
+.ms20-root .ms20-jack:hover {
+  border-color: var(--ms20-border-strong);
+  background: var(--ms20-accent-soft);
+}
+
+.ms20-root .ms20-jack:focus-visible {
+  outline: 2px solid var(--ms20-focus);
+  outline-offset: 1px;
+  z-index: 6;
+}
+
+.ms20-root .ms20-jack__label {
+  font-family: var(--ms20-font-mono);
+  font-size: 0.54rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.05;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--ms20-text);
+  white-space: nowrap;
+}
+
+.ms20-root .ms20-jack__socket {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 22px;
+  block-size: 22px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ms20-root .ms20-jack__socket::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+  background: linear-gradient(
+    145deg,
+    var(--ms20-jack-metal-hi),
+    var(--ms20-jack-metal-mid) 52%,
+    var(--ms20-jack-metal-dark)
+  );
+}
+
+/* Non-color direction cue on hex socket ring */
+.ms20-root .ms20-jack[data-dir='out'] .ms20-jack__socket {
+  box-shadow: 0 0 0 2px var(--ms20-badge-out-bg);
+  background: var(--ms20-badge-out-bg);
+}
+
+.ms20-root .ms20-jack[data-dir='in'] .ms20-jack__socket {
+  box-shadow: 0 0 0 1.5px var(--ms20-border-strong);
+}
+
+.ms20-root .ms20-jack__bore {
+  position: relative;
+  z-index: 1;
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #2d323a 0%, var(--ms20-jack-bore) 70%);
+  border: 1px solid var(--ms20-border-subtle);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.95);
+}
+
+.ms20-root .ms20-jack__dir {
+  font-family: var(--ms20-font-mono);
+  font-size: 0.46rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  padding: 1px 3px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+
+.ms20-root .ms20-jack[data-dir='out'] .ms20-jack__dir {
+  background: var(--ms20-badge-out-bg);
+  color: var(--ms20-badge-out-fg);
+}
+
+.ms20-root .ms20-jack[data-dir='in'] .ms20-jack__dir {
+  background: var(--ms20-badge-in-bg);
+  color: var(--ms20-badge-in-fg);
+  border: 1px solid var(--ms20-border-strong);
+}
+
+.ms20-root .ms20-jack__norm {
+  font-family: var(--ms20-font-mono);
+  font-size: 0.46rem;
+  line-height: 1.05;
+  color: var(--ms20-text-muted);
+  white-space: nowrap;
+  max-inline-size: 62px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ms20-root .ms20-jack[data-patched='true'] .ms20-jack__norm {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+
+.ms20-root .ms20-jack[data-patched='true'] .ms20-jack__bore {
+  border-color: var(--ms20-accent);
+  box-shadow: inset 0 0 0 2px var(--ms20-accent);
+}
+
+.ms20-root .ms20-jack[data-armed='true'] {
+  border-color: var(--ms20-focus);
+  background: var(--ms20-accent-soft);
+  box-shadow: 0 0 0 2px var(--ms20-focus);
+  z-index: 6;
+}
+
+.ms20-root .ms20-jack[data-compatible='true'] {
+  border-color: var(--ms20-compat);
+  background: var(--ms20-accent-soft);
+  outline: 2px dashed var(--ms20-compat);
+  outline-offset: 1px;
+  z-index: 5;
+}
+
+.ms20-root .ms20-jack[data-incompatible='true'] {
+  opacity: 0.34;
+}
+
+/* ----------------------------------------------------------------------------
+ * SVG Bezier Patch Cable Overlay
+ * ---------------------------------------------------------------------------- */
+.ms20-root .ms20-patch-svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 20;
+}
+
+.ms20-root .ms20-patch-cable {
+  pointer-events: none;
+  cursor: pointer;
+}
+
+.ms20-root .ms20-patch-cable__shadow {
+  fill: none;
+  stroke: rgb(0 0 0 / 0.45);
+  stroke-width: 7px;
+  stroke-linecap: round;
+}
+
+.ms20-root .ms20-patch-cable__body {
+  fill: none;
+  stroke-width: 4.5px;
+  stroke-linecap: round;
+  opacity: 0.94;
+  transition: stroke-width var(--ms20-dur-fast) var(--ms20-ease);
+}
+
+.ms20-root .ms20-patch-cable__sheen {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.28);
+  stroke-width: 1.4px;
+  stroke-linecap: round;
+}
+
+.ms20-root .ms20-patch-cable__plug {
+  stroke: #0c0d10;
+  stroke-width: 1.5px;
+}
+
+.ms20-root .ms20-patch-cable__hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16px;
+  stroke-linecap: round;
+  pointer-events: stroke;
+}
+
+.ms20-root .ms20-patch-cable:hover .ms20-patch-cable__body,
+.ms20-root .ms20-patch-cable:focus-visible .ms20-patch-cable__body {
+  stroke-width: 6.5px;
+  opacity: 1;
+}
+
+.ms20-root .ms20-patch-cable:focus-visible {
+  outline: none;
+}
+
+.ms20-root .ms20-patch-cable:focus-visible .ms20-patch-cable__shadow {
+  stroke: var(--ms20-focus);
+  stroke-width: 9px;
+}
+
+.ms20-root .ms20-patch-cable--preview .ms20-patch-cable__body {
+  opacity: 0.85;
+}
+
+/* ----------------------------------------------------------------------------
+ * Performance Deck (Control Wheel + Momentary Push Button) & 37-Key Keyboard
+ * ---------------------------------------------------------------------------- */
+.ms20-root .ms20-keyboard-wrap {
+  padding: 0 var(--ms20-space-4) var(--ms20-space-4);
+}
+
+.ms20-root .ms20-keyboard {
+  display: grid;
+  grid-template-columns: minmax(290px, 340px) minmax(0, 1fr);
+  gap: var(--ms20-space-3);
+  max-inline-size: 1580px;
+  margin-inline: auto;
+  padding: 12px 14px;
+  border: 2px solid var(--ms20-border-strong);
+  border-radius: var(--ms20-radius-md);
+  background: var(--ms20-chassis);
+  box-shadow: var(--ms20-chassis-shadow);
+}
+
+.ms20-root .ms20-kbd-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-inline-end: var(--ms20-space-3);
+  border-inline-end: 1px solid var(--ms20-silkscreen-dim);
+}
+
+.ms20-root .ms20-kbd-deck__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ms20-root .ms20-kbd-deck__title {
+  margin: 0;
+  font-family: var(--ms20-font-mono);
+  font-size: var(--ms20-text-xs);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--ms20-text);
+  text-transform: uppercase;
+}
+
+.ms20-root .ms20-midi-pill {
+  padding: 2px 7px;
+  border: 1px solid var(--ms20-border);
+  border-radius: var(--ms20-radius-pill);
+  background: var(--ms20-recess);
+  font-family: var(--ms20-font-mono);
+  font-size: 0.56rem;
+  font-weight: 700;
+  color: var(--ms20-text-muted);
+  white-space: nowrap;
+}
+
+.ms20-root .ms20-midi-pill[data-connected='true'] {
+  border-color: var(--ms20-accent);
+  color: var(--ms20-accent-text);
+}
+
+/* Wheel + Momentary Push Button signature MS-20 left block */
+.ms20-root .ms20-perf-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: stretch;
+  padding: 8px;
+  border: 1.5px solid var(--ms20-silkscreen);
+  border-radius: var(--ms20-radius-sm);
+  background: var(--ms20-plate);
+}
+
+.ms20-root .ms20-wheel-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-inline-end: 8px;
+  border-inline-end: 1px solid var(--ms20-silkscreen-dim);
+}
+
+.ms20-root .ms20-wheel-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 38px;
+  block-size: 86px;
+  border: 1.5px solid var(--ms20-border-strong);
+  border-radius: var(--ms20-radius-sm);
+  background: linear-gradient(
+    to right,
+    #0a0b0d 0%,
+    #1b1e23 48%,
+    #0a0b0d 100%
+  );
+}
+
+.ms20-root .ms20-wheel-slot::before {
+  content: '';
+  position: absolute;
+  inset-inline: 2px;
+  inset-block-start: 50%;
+  block-size: 1.5px;
+  background: var(--ms20-accent);
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.ms20-root input[type='range'].ms20-wheel-input {
+  --wheel-val: 0;
+  --wheel-pct: calc((var(--wheel-val) + 1) * 50%);
+
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 36px;
+  height: 82px;
+  margin: 0;
+  background: transparent;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.ms20-root input[type='range'].ms20-wheel-input:focus-visible {
+  outline: 2px solid var(--ms20-focus);
+  outline-offset: 2px;
+}
+
+/* WebKit wheel track & ridged Bakelite wheel thumb */
+.ms20-root input[type='range'].ms20-wheel-input::-webkit-slider-runnable-track {
+  width: 14px;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(
+    to top,
+    #0f1114 0%,
+    #0f1114 min(50%, var(--wheel-pct)),
+    var(--ms20-accent) min(50%, var(--wheel-pct)),
+    var(--ms20-accent) max(50%, var(--wheel-pct)),
+    #0f1114 max(50%, var(--wheel-pct)),
+    #0f1114 100%
+  );
+  border: 1px solid var(--ms20-border);
+}
+
+.ms20-root input[type='range'].ms20-wheel-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 14px;
+  margin-left: -8px;
+  border: 1px solid var(--ms20-border-strong);
+  border-radius: 2px;
+  background: linear-gradient(
+    to bottom,
+    #3d424b 0% 25%,
+    #1c1f24 25% 42%,
+    var(--ms20-knob-pointer) 42% 58%,
+    #1c1f24 58% 82%,
+    #0b0c0e 82% 100%
+  );
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.8);
+}
+
+/* Firefox wheel track & thumb (kept separate from WebKit) */
+.ms20-root input[type='range'].ms20-wheel-input::-moz-range-track {
+  width: 14px;
+  height: 100%;
+  border-radius: 3px;
+  background: #0f1114;
+  border: 1px solid var(--ms20-border);
+}
+
+.ms20-root input[type='range'].ms20-wheel-input::-moz-range-thumb {
+  width: 28px;
+  height: 14px;
+  border: 1px solid var(--ms20-border-strong);
+  border-radius: 2px;
+  background: linear-gradient(
+    to bottom,
+    #3d424b 0% 25%,
+    #1c1f24 25% 42%,
+    var(--ms20-knob-pointer) 42% 58%,
+    #1c1f24 58% 82%,
+    #0b0c0e 82% 100%
+  );
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.8);
+}
+
+.ms20-root .ms20-perf-actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ms20-root .ms20-momentary-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-block-size: 38px;
+  inline-size: 100%;
+  padding: 6px 10px;
+  border: 2px solid var(--ms20-border-strong);
+  border-radius: var(--ms20-radius-sm);
+  background: linear-gradient(180deg, var(--ms20-control-hover), var(--ms20-control));
+  color: var(--ms20-text);
+  font-family: var(--ms20-font-mono);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #090a0d, inset 0 1px 0 rgb(255 255 255 / 0.16);
+  transition: transform 55ms ease, box-shadow 55ms ease;
+}
+
+.ms20-root .ms20-momentary-btn::before {
+  content: '';
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ms20-border-strong);
+  background: var(--ms20-led-off);
+}
+
+.ms20-root .ms20-momentary-btn[data-active='true'],
+.ms20-root .ms20-momentary-btn:active {
+  transform: translateY(2px);
+  border-color: var(--ms20-accent);
+  box-shadow: 0 1px 0 #090a0d, 0 0 10px var(--ms20-accent-glow);
+}
+
+.ms20-root .ms20-momentary-btn[data-active='true']::before,
+.ms20-root .ms20-momentary-btn:active::before {
+  background: var(--ms20-accent);
+  box-shadow: 0 0 6px var(--ms20-accent-glow);
+}
+
+.ms20-root .ms20-momentary-btn:focus-visible {
+  outline: 2px solid var(--ms20-focus);
+  outline-offset: 2px;
+}
+
+.ms20-root .ms20-kbd-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ms20-root .ms20-kbd-row .ms20-select {
+  inline-size: auto;
+  flex: 1 1 auto;
+}
+
+.ms20-root .ms20-bpm-row {
+  display: grid;
+  grid-template-columns: auto minmax(80px, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.ms20-root .ms20-bpm-row .ms20-ctrl-label {
+  min-block-size: 0;
+  inline-size: auto;
+  text-align: start;
+}
+
+.ms20-root .ms20-bpm-row .ms20-ctrl-readout {
+  inline-size: 4.3rem;
+}
+
+.ms20-root input[type='range'].ms20-bpm-input {
+  --bpm-norm: 0.4;
+
+  appearance: none;
+  inline-size: 100%;
+  block-size: 22px;
+  background: transparent;
+  cursor: ew-resize;
+}
+
+.ms20-root input[type='range'].ms20-bpm-input:focus-visible {
+  outline: 2px solid var(--ms20-focus);
+  outline-offset: 2px;
+}
+
+.ms20-root input[type='range'].ms20-bpm-input::-webkit-slider-runnable-track {
+  block-size: 6px;
+  border-radius: var(--ms20-radius-pill);
+  border: 1px solid var(--ms20-knob-track);
+  background: linear-gradient(
+    to right,
+    var(--ms20-accent) 0% calc(var(--bpm-norm) * 100%),
+    var(--ms20-recess) calc(var(--bpm-norm) * 100%) 100%
+  );
+}
+
+.ms20-root input[type='range'].ms20-bpm-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  inline-size: 14px;
+  block-size: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ms20-border-strong);
+  background: var(--ms20-accent);
+}
+
+.ms20-root input[type='range'].ms20-bpm-input::-moz-range-track {
+  block-size: 6px;
+  border-radius: var(--ms20-radius-pill);
+  border: 1px solid var(--ms20-knob-track);
+  background: var(--ms20-recess);
+}
+
+.ms20-root input[type='range'].ms20-bpm-input::-moz-range-progress {
+  block-size: 6px;
+  border-radius: var(--ms20-radius-pill);
+  background: var(--ms20-accent);
+}
+
+.ms20-root input[type='range'].ms20-bpm-input::-moz-range-thumb {
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ms20-border-strong);
+  background: var(--ms20-accent);
+}
+
+/* 37-Key Piano Bed (C2-C5, 22 white keys fluid width) */
+.ms20-root .ms20-keys-scroll {
+  overflow-x: auto;
+  display: flex;
+  align-items: stretch;
+  padding: 4px;
+  border: 1px solid var(--ms20-border);
+  border-radius: var(--ms20-radius-sm);
+  background: var(--ms20-keybed);
+}
+
+.ms20-root .ms20-piano-keys {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  inline-size: 100%;
+  min-inline-size: 640px;
+  block-size: 150px;
+  user-select: none;
+  touch-action: none;
+}
+
+.ms20-root .ms20-piano-key {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--ms20-font-mono);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: transform 45ms ease, box-shadow 45ms ease;
+}
+
+.ms20-root .ms20-piano-key:focus-visible {
+  position: relative;
+  z-index: 10;
+  outline: 3px solid var(--ms20-focus);
+  outline-offset: -2px;
+}
+
+.ms20-root .ms20-piano-key--white {
+  position: relative;
+  flex: 1 1 0;
+  min-inline-size: 28px;
+  block-size: 100%;
+  padding-block-end: 7px;
+  border: 1px solid #353942;
+  border-block-start: 0;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(180deg, #e2e6eb 0%, #f9fafb 11%, #f1f3f5 86%, #d4dae1 100%);
+  color: #181a1f;
+  box-shadow: inset 0 -4px 0 #c2c8d1, 0 2px 3px rgb(0 0 0 / 0.4);
+}
+
+.ms20-root .ms20-piano-key--white:hover {
+  background: linear-gradient(180deg, #eceff3 0%, #ffffff 14%, #f6f7f9 100%);
+}
+
+.ms20-root .ms20-piano-key--white.is-active,
+.ms20-root .ms20-piano-key--white:active {
+  transform: translateY(2px);
+  background: linear-gradient(180deg, #d7dce3 0%, #edf0f3 100%);
+  box-shadow: inset 0 3px 0 var(--ms20-accent), inset 0 -1px 0 #9aa3b0;
+}
+
+.ms20-root .ms20-piano-key--black {
+  position: absolute;
+  inset-block-start: 0;
+  z-index: 3;
+  inline-size: 3.1%;
+  min-inline-size: 18px;
+  max-inline-size: 28px;
+  block-size: 62%;
+  padding-block-end: 5px;
+  transform: translateX(-50%);
+  border: 1px solid #090a0d;
+  border-block-start: 0;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(180deg, #353a43 0%, #191c22 14%, #0f1114 82%, #2b3038 100%);
+  color: #f4f5f7;
+  box-shadow:
+    0 3px 4px rgb(0 0 0 / 0.65),
+    inset 0 -3px 0 #23272f,
+    inset 1px 0 0 rgb(255 255 255 / 0.14);
+}
+
+.ms20-root .ms20-piano-key--black:hover {
+  background: linear-gradient(180deg, #444a55 0%, #252a32 18%, #16191e 100%);
+}
+
+.ms20-root .ms20-piano-key--black.is-active,
+.ms20-root .ms20-piano-key--black:active {
+  transform: translateX(-50%) translateY(2px);
+  box-shadow: inset 0 3px 0 var(--ms20-accent), 0 1px 2px rgb(0 0 0 / 0.85);
+}
+
+.ms20-root .ms20-piano-key__dot {
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: transparent;
+  margin-block-end: 2px;
+}
+
+.ms20-root .ms20-piano-key.is-active .ms20-piano-key__dot {
+  background: var(--ms20-accent);
+  border: 1px solid var(--ms20-on-accent);
+  box-shadow: 0 0 6px var(--ms20-accent-glow);
+}
+
+.ms20-root .ms20-piano-key__note {
+  font-size: 0.52rem;
+  font-weight: 800;
+  line-height: 1;
+  opacity: 0.78;
+}
+
+.ms20-root .ms20-piano-key__hint {
+  display: none;
+  font-size: 0.52rem;
+  font-weight: 800;
+  line-height: 1;
+  padding: 1px 3px;
+  border-radius: 2px;
+  background: #181a1f;
+  color: #f4f5f7;
+  border: 1px solid rgb(255 255 255 / 0.25);
+}
+
+.ms20-root .ms20-piano-key--black .ms20-piano-key__hint {
+  background: #f4f5f7;
+  color: #181a1f;
+  border-color: #181a1f;
+}
+
+.ms20-root .ms20-piano-keys[data-hints='true'] .ms20-piano-key__hint {
+  display: inline-block;
+}
+
+/* ----------------------------------------------------------------------------
+ * Native Reference Manual <dialog>
+ * ---------------------------------------------------------------------------- */
+.ms20-root dialog.ms20-docs-dialog {
+  inline-size: min(920px, 94vw);
+  max-block-size: 86dvb;
+  padding: 0;
+  border: 2px solid var(--ms20-border-strong);
+  border-radius: var(--ms20-radius-lg);
+  background: var(--ms20-plate);
+  color: var(--ms20-text);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.65);
+  overflow: hidden;
+}
+
+.ms20-root dialog.ms20-docs-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.ms20-root dialog.ms20-docs-dialog::backdrop {
+  background: var(--ms20-dialog-backdrop);
+  backdrop-filter: blur(3px);
+}
+
+.ms20-root .ms20-docs-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ms20-space-3);
+  padding: var(--ms20-space-3) var(--ms20-space-4);
+  background: var(--ms20-toolbar);
+  border-block-end: 1px solid var(--ms20-border);
+}
+
+.ms20-root .ms20-docs-title {
+  margin: 0;
+  font-size: var(--ms20-text-xl);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ms20-text);
+}
+
+.ms20-root .ms20-docs-close-btn {
+  min-block-size: 32px;
+  padding: 4px 14px;
+  border: 1px solid var(--ms20-border-strong);
+  border-radius: var(--ms20-radius-sm);
+  background: var(--ms20-control);
+  color: var(--ms20-text);
+  font-weight: 700;
+  font-size: var(--ms20-text-sm);
+  cursor: pointer;
+}
+
+.ms20-root .ms20-docs-close-btn:hover {
+  background: var(--ms20-control-hover);
+}
+
+.ms20-root .ms20-docs-close-btn:focus-visible {
+  outline: 2px solid var(--ms20-focus);
+  outline-offset: 2px;
+}
+
+.ms20-root .ms20-docs-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: var(--ms20-space-2) var(--ms20-space-4) 0;
+  background: var(--ms20-recess);
+  border-block-end: 1px solid var(--ms20-border);
+}
+
+.ms20-root .ms20-docs-tab {
+  min-block-size: 34px;
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-block-end: 0;
+  border-radius: var(--ms20-radius-sm) var(--ms20-radius-sm) 0 0;
+  background: transparent;
+  color: var(--ms20-text-sec);
+  font-size: var(--ms20-text-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ms20-root .ms20-docs-tab[aria-selected='true'] {
+  background: var(--ms20-plate);
+  color: var(--ms20-accent-text);
+  border-color: var(--ms20-border);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.ms20-root .ms20-docs-tab:focus-visible {
+  outline: 2px solid var(--ms20-focus);
+  outline-offset: -2px;
+}
+
+.ms20-root .ms20-docs-body {
+  padding: var(--ms20-space-4);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  font-size: var(--ms20-text-base);
+}
+
+.ms20-root .ms20-docs-tabpanel[hidden] {
+  display: none;
+}
+
+.ms20-root .ms20-docs-flow-chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ms20-space-2);
+  margin: var(--ms20-space-3) 0;
+}
+
+.ms20-root .ms20-docs-flow-node {
+  flex: 1 1 130px;
+  padding: var(--ms20-space-2) var(--ms20-space-3);
+  border: 1.5px solid var(--ms20-border-strong);
+  border-radius: var(--ms20-radius-sm);
+  background: var(--ms20-recess);
+  font-family: var(--ms20-font-mono);
+  font-size: var(--ms20-text-xs);
+}
+
+.ms20-root .ms20-docs-flow-node strong {
+  display: block;
+  color: var(--ms20-accent-text);
+  margin-block-end: 2px;
+}
+
+.ms20-root .ms20-docs-flow-arrow {
+  font-size: var(--ms20-text-lg);
+  color: var(--ms20-accent-text);
+  font-weight: 800;
+}
+
+.ms20-root .ms20-docs-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--ms20-space-3);
+  margin-block-start: var(--ms20-space-3);
+}
+
+.ms20-root .ms20-docs-card {
+  padding: var(--ms20-space-3);
+  border: 1px solid var(--ms20-border);
+  border-radius: var(--ms20-radius-md);
+  background: var(--ms20-recess);
+}
+
+.ms20-root .ms20-docs-card h2 {
+  margin: 0 0 var(--ms20-space-2);
+  font-size: var(--ms20-text-lg);
+  color: var(--ms20-accent-text);
+}
+
+.ms20-root .ms20-docs-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--ms20-border);
+  border-radius: var(--ms20-radius-sm);
+}
+
+.ms20-root .ms20-docs-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--ms20-text-xs);
+}
+
+.ms20-root .ms20-docs-table caption {
+  padding: var(--ms20-space-2);
+  text-align: start;
+  font-weight: 700;
+  color: var(--ms20-text-sec);
+  background: var(--ms20-recess);
+}
+
+.ms20-root .ms20-docs-table th,
+.ms20-root .ms20-docs-table td {
+  padding: 6px 10px;
+  border-block-start: 1px solid var(--ms20-border-subtle);
+  text-align: start;
+  vertical-align: top;
+}
+
+.ms20-root .ms20-docs-table thead th {
+  background: var(--ms20-toolbar);
+  color: var(--ms20-text);
+  font-family: var(--ms20-font-mono);
+  text-transform: uppercase;
+  font-size: var(--ms20-text-2xs);
+  letter-spacing: 0.06em;
+}
+
+.ms20-root .ms20-docs-kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  border: 1px solid var(--ms20-border-strong);
+  border-radius: 3px;
+  background: var(--ms20-recess);
+  font-family: var(--ms20-font-mono);
+  font-size: var(--ms20-text-xs);
+  font-weight: 700;
+}
+
+/* ----------------------------------------------------------------------------
+ * Responsive Breakpoints
+ * ---------------------------------------------------------------------------- */
+@media (max-width: 1320px) {
+  .ms20-root .ms20-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .ms20-root .ms20-row--top {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ms20-root .ms20-row--mid,
+  .ms20-root .ms20-row--bot {
+    grid-template-columns: 1fr;
+  }
+
+  .ms20-root .ms20-knob-row--2,
+  .ms20-root .ms20-knob-row--3,
+  .ms20-root .ms20-knob-row--4,
+  .ms20-root .ms20-knob-row--5 {
+    grid-template-columns: repeat(auto-fit, minmax(var(--ms20-knob-col-min), 1fr));
+  }
+
+  .ms20-root .ms20-esp-strip {
+    grid-template-columns: repeat(auto-fit, minmax(var(--ms20-knob-col-min), 1fr));
+  }
+
+  .ms20-root .ms20-esp-leds {
+    flex-direction: row;
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+
+  .ms20-root .ms20-keyboard {
+    grid-template-columns: 1fr;
+  }
+
+  .ms20-root .ms20-kbd-deck {
+    padding-inline-end: 0;
+    padding-block-end: var(--ms20-space-2);
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--ms20-silkscreen-dim);
+  }
+}
+
+@media (max-width: 720px) {
+  .ms20-root .ms20-rack-scroll {
+    padding: var(--ms20-space-2);
+  }
+
+  .ms20-root .ms20-row--top,
+  .ms20-root .ms20-patch-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ms20-root .ms20-jack-grid--6wide {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ms20-root .ms20-scope-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .ms20-root .ms20-brand {
+    border-inline-end: 0;
+    padding-inline-end: 0;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+ * Reduced Motion
+ * ---------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .ms20-root,
+  .ms20-root *,
+  .ms20-root *::before,
+  .ms20-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+ * Forced Colors / High Contrast Mode
+ * ---------------------------------------------------------------------------- */
+@media (forced-colors: active) {
+  .ms20-root,
+  .ms20-root[data-ms20-theme='black'],
+  .ms20-root[data-ms20-theme='khaki'],
+  .ms20-root[data-ms20-theme='white'] {
+    --ms20-studio: Canvas;
+    --ms20-toolbar: Canvas;
+    --ms20-chassis: Canvas;
+    --ms20-plate: Canvas;
+    --ms20-plate-alt: Canvas;
+    --ms20-recess: Canvas;
+    --ms20-control: ButtonFace;
+    --ms20-control-hover: ButtonFace;
+    --ms20-keybed: Canvas;
+    --ms20-text: CanvasText;
+    --ms20-text-sec: CanvasText;
+    --ms20-text-muted: CanvasText;
+    --ms20-accent: Highlight;
+    --ms20-accent-text: Highlight;
+    --ms20-on-accent: HighlightText;
+    --ms20-focus: Highlight;
+    --ms20-silkscreen: CanvasText;
+    --ms20-border: CanvasText;
+    --ms20-border-strong: CanvasText;
+    --ms20-border-subtle: CanvasText;
+    --ms20-knob-track: CanvasText;
+    --ms20-knob-cap: ButtonFace;
+    --ms20-knob-pointer: ButtonText;
+    --ms20-badge-out-bg: Highlight;
+    --ms20-badge-out-fg: HighlightText;
+    --ms20-badge-in-bg: Canvas;
+    --ms20-badge-in-fg: CanvasText;
+    --ms20-compat: Highlight;
+  }
+
+  .ms20-root .ms20-knob__cap,
+  .ms20-root .ms20-knob__arc,
+  .ms20-root .ms20-knob__ring,
+  .ms20-root .ms20-knob__pointer {
+    forced-color-adjust: none;
+  }
+
+  .ms20-root .ms20-knob__cap {
+    border-color: CanvasText;
+    background: ButtonFace;
+  }
+
+  .ms20-root .ms20-knob__pointer {
+    background: ButtonText;
+  }
+
+  .ms20-root .ms20-knob__arc {
+    background: conic-gradient(
+      from -135deg,
+      Highlight 0deg var(--knob-sweep),
+      CanvasText var(--knob-sweep) 270deg,
+      transparent 270deg 360deg
+    );
+  }
+
+  .ms20-root .ms20-select__btn[aria-pressed='true'],
+  .ms20-root .ms20-toggle__btn[aria-pressed='true'],
+  .ms20-root .ms20-docs-tab[aria-selected='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .ms20-root .ms20-jack[data-compatible='true'] {
+    outline: 2px dashed Highlight;
+  }
+
+  .ms20-root .ms20-jack[data-armed='true'] {
+    outline: 3px solid Highlight;
+  }
+
+  .ms20-root .ms20-patch-cable__body {
+    stroke: Highlight;
+  }
+
+  .ms20-root .ms20-piano-key--white {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+
+  .ms20-root .ms20-piano-key--black {
+    background: CanvasText;
+    color: Canvas;
+    border-color: Canvas;
+  }
+
+  .ms20-root .ms20-piano-key.is-active {
+    outline: 3px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .ms20-root dialog.ms20-docs-dialog,
+  .ms20-root .ms20-module,
+  .ms20-root .ms20-patch-box,
+  .ms20-root .ms20-chassis,
+  .ms20-root .ms20-keyboard {
+    border-color: CanvasText;
+  }
+}

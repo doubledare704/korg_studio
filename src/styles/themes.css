@@ -1,0 +1,460 @@
+/* ============================================================================
+ * Korg ARP 2600 Web — Design Tokens & Hardware Themes
+ * Contrast verified >= 4.5:1 for text, >= 3:1 for tracks, borders & focus rings.
+ * ============================================================================ */
+
+:root {
+  color-scheme: dark;
+
+  /* Typography */
+  --font-sans: 'Inter', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* Type scale */
+  --text-2xs: 0.625rem;   /* 10px — jack micro labels, tick captions */
+  --text-xs: 0.6875rem;   /* 11px — silkscreen parameter labels */
+  --text-sm: 0.75rem;     /* 12px — readouts, toolbar compact text */
+  --text-base: 0.875rem;  /* 14px — body / dialog copy */
+  --text-lg: 1.0625rem;   /* 17px — brand & section headings */
+  --text-xl: 1.375rem;    /* 22px — dialog title */
+
+  /* Spacing scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+
+  /* Radii */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 110ms;
+  --dur-med: 200ms;
+
+  /* Shared hardware accents (cable palette + LEDs) */
+  --trace-r: #4ad9c8;
+  --led-off: #26292e;
+  --led-clip: #ff4545;
+  --jack-metal-outer: #c7ced6;
+  --jack-metal-mid: #8e97a3;
+  --jack-metal-dark: #48505a;
+  --jack-bore: #090a0d;
+
+  /* Default dimensions */
+  --fader-height: 92px;
+  --fader-col-width: 44px;
+  --fader-hit-width: 24px;
+  --fader-track-width: 5px;
+  --fader-cap-width: 20px;
+  --fader-cap-height: 12px;
+}
+
+/* ----------------------------------------------------------------------------
+ * Theme 1: Classic (Korg ARP 2600 FS — Matte Blue-Charcoal + White Silkscreen)
+ * Text: #f4f5f7 on #202731 = 13.7:1 | Accent: #ff7a2b on #202731 = 5.75:1
+ * ---------------------------------------------------------------------------- */
+:root,
+[data-theme='classic'] {
+  --fs-panel-bg: #202731;
+  --fs-panel-bg-alt: #1a2029;
+  --fs-tolex-bg: #111214;
+  --fs-line: rgb(235 240 246 / 0.52);
+  --fs-line-strong: #edf1f6;
+  --fs-line-dim: rgb(235 240 246 / 0.28);
+  --fs-grille-bg: #161b22;
+  --fs-grille-hole: #07090b;
+  --fs-hardware-hi: #cfd5dc;
+  --fs-hardware-lo: #4a5058;
+  --fader-height: 92px;
+  --fader-col-width: 44px;
+  --fader-hit-width: 24px;
+  --fader-cap-width: 20px;
+  --fader-cap-height: 12px;
+
+  --bg-studio: #0d0e11;
+  --bg-case: #111216;
+  --bg-case-edge: #24262c;
+  --bg-chassis: #16171a;
+  --bg-plate: #1e2024;
+  --bg-plate-alt: #24272c;
+  --bg-recess: #0f1013;
+  --bg-toolbar: #121317;
+  --bg-control: #23262c;
+  --bg-control-hover: #2d3138;
+  --bg-keybed: #121317;
+
+  --text-primary: #f4f5f7;
+  --text-secondary: #c7cdd6;
+  --text-muted: #b8bec7;
+  --text-accent: #ff9a5c;
+  --text-on-accent: #16171a;
+
+  --accent: #ff7a2b;
+  --accent-bright: #ffa166;
+  --accent-glow: rgb(255 122 43 / 0.55);
+  --accent-soft: rgb(255 122 43 / 0.16);
+  --focus-ring: #ff9a5c;
+
+  --border-panel: #6d7580;
+  --border-subtle: #484e58;
+  --border-strong: #9aa3b0;
+
+  --slider-track: #6b727d;
+  --slider-groove: #0c0d10;
+  --slider-fill: #ff7a2b;
+  --slider-cap: #2d3036;
+  --slider-cap-hi: #484d56;
+  --slider-cap-edge: #0c0d10;
+  --slider-led: #ff9a5c;
+  --tick-color: rgb(244 245 247 / 0.36);
+  --tick-major: rgb(244 245 247 / 0.65);
+
+  --silkscreen-flow: rgb(255 154 92 / 0.45);
+  --stripe-1: #ff7a2b;
+  --stripe-2: #f4f5f7;
+  --stripe-3: #ff9a5c;
+
+  --scope-bg: #080b0a;
+  --scope-grid: rgb(255 122 43 / 0.16);
+  --scope-trace-l: #ff8c42;
+  --scope-trace-r: #4ad9c8;
+
+  --grille-bg: #111214;
+  --grille-dot: #23262c;
+  --grille-rim: #343840;
+
+  --scrollbar-thumb: #6d7580;
+  --scrollbar-track: #16171a;
+
+  --shadow-module: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 1px 3px rgb(0 0 0 / 0.45);
+  --shadow-case: 0 22px 48px rgb(0 0 0 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.08);
+  --shadow-cap: 0 2px 4px rgb(0 0 0 / 0.72), inset 0 1px 0 rgb(255 255 255 / 0.18);
+  --brand-stripe: linear-gradient(90deg, #ff7a2b 0% 42%, #f4f5f7 42% 54%, #ff9a5c 54% 100%);
+  --panel-backdrop: #16171a;
+  --dialog-backdrop: rgb(6 7 10 / 0.76);
+  --badge-out-bg: #ff7a2b;
+  --badge-out-fg: #16171a;
+  --badge-in-bg: #0f1013;
+  --badge-in-fg: #f4f5f7;
+  --badge-bi-bg: #262930;
+  --badge-bi-fg: #ff9a5c;
+  --jack-compat: #ff9a5c;
+}
+
+/* ----------------------------------------------------------------------------
+ * Theme 2: Grey Meanie (Industrial Slate Grey + Crimson Red)
+ * Text: #f7f9fb on #4a5259 = 7.53:1 | #f7f9fb on #555e66 = 6.26:1
+ * Muted: #dfe5ea on #555e66 = 5.20:1 | Accent text: #ffd8d6 on #555e66 = 5.05:1
+ * Border: #cbd3da on #555e66 = 4.36:1 | Focus: #ffcbd0 on #555e66 = 4.63:1
+ * Groove border: #d0d7de on #555e66 = 4.55:1 | Fill #ff5b57 in #0f1316 = 6.12:1
+ * ---------------------------------------------------------------------------- */
+[data-theme='grey'] {
+  --fs-panel-bg: #4a5259;
+  --fs-panel-bg-alt: #555e66;
+  --fs-tolex-bg: #1b1e22;
+  --fs-line: rgb(247 249 251 / 0.56);
+  --fs-line-strong: #f7f9fb;
+  --fs-line-dim: rgb(247 249 251 / 0.30);
+  --fs-grille-bg: #262c31;
+  --fs-grille-hole: #111417;
+  --fs-hardware-hi: #dfe5ea;
+  --fs-hardware-lo: #646f78;
+
+  --bg-studio: #24292e;
+  --bg-case: #2d3339;
+  --bg-case-edge: #646f78;
+  --bg-chassis: #4a5259;
+  --bg-plate: #555e66;
+  --bg-plate-alt: #4d565e;
+  --bg-recess: #1b2024;
+  --bg-toolbar: #2b3136;
+  --bg-control: #2f363c;
+  --bg-control-hover: #3b444c;
+  --bg-keybed: #2c3238;
+
+  --text-primary: #f7f9fb;
+  --text-secondary: #edf1f5;
+  --text-muted: #dfe5ea;
+  --text-accent: #ffd8d6;
+  --text-on-accent: #1c1f22;
+
+  --accent: #ff5b57;
+  --accent-bright: #ff8a86;
+  --accent-glow: rgb(255 91 87 / 0.58);
+  --accent-soft: rgb(255 91 87 / 0.22);
+  --focus-ring: #ffcbd0;
+
+  --border-panel: #cbd3da;
+  --border-subtle: #9aa5af;
+  --border-strong: #f7f9fb;
+
+  --slider-track: #d0d7de;
+  --slider-groove: #0f1316;
+  --slider-fill: #ff5b57;
+  --slider-cap: #262c32;
+  --slider-cap-hi: #424b54;
+  --slider-cap-edge: #0f1316;
+  --slider-led: #ff7a76;
+  --tick-color: rgb(247 249 251 / 0.55);
+  --tick-major: #f7f9fb;
+
+  --silkscreen-flow: rgb(247 249 251 / 0.55);
+  --stripe-1: #ff5b57;
+  --stripe-2: #f7f9fb;
+  --stripe-3: #d0d7de;
+
+  --scope-bg: #111619;
+  --scope-grid: rgb(255 120 116 / 0.18);
+  --scope-trace-l: #ff6b67;
+  --scope-trace-r: #6ee7d8;
+
+  --grille-bg: #262c31;
+  --grille-dot: #14181b;
+  --grille-rim: #7f8b96;
+
+  --scrollbar-thumb: #cbd3da;
+  --scrollbar-track: #2b3136;
+
+  --shadow-module: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 3px rgb(0 0 0 / 0.35);
+  --shadow-case: 0 22px 48px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.16);
+  --shadow-cap: 0 2px 4px rgb(0 0 0 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.24);
+  --brand-stripe: linear-gradient(90deg, #ff5b57 0% 42%, #f7f9fb 42% 54%, #cbd3da 54% 100%);
+  --panel-backdrop: #4a5259;
+  --dialog-backdrop: rgb(15 19 22 / 0.72);
+  --badge-out-bg: #ff7572;
+  --badge-out-fg: #1c1f22;
+  --badge-in-bg: #1b2024;
+  --badge-in-fg: #f7f9fb;
+  --badge-bi-bg: #262c32;
+  --badge-bi-fg: #ffd8d6;
+  --jack-compat: #ffcbd0;
+}
+
+/* ----------------------------------------------------------------------------
+ * Theme 3: Blue Marvin (Deep Slate Blue + Warm Amber)
+ * Text: #f3f6fb on #1b3252 = 11.93:1 | #f3f6fb on #213d63 = 10.14:1
+ * Accent: #ffc947 on #213d63 = 7.16:1 | Track: #7695bd on #213d63 = 3.56:1
+ * Border: #6d8cb5 on #213d63 = 3.17:1
+ * ---------------------------------------------------------------------------- */
+[data-theme='blue'] {
+  --fs-panel-bg: #1b3252;
+  --fs-panel-bg-alt: #213d63;
+  --fs-tolex-bg: #0c131d;
+  --fs-line: rgb(243 246 251 / 0.52);
+  --fs-line-strong: #f3f6fb;
+  --fs-line-dim: rgb(243 246 251 / 0.28);
+  --fs-grille-bg: #0f1e33;
+  --fs-grille-hole: #060d17;
+  --fs-hardware-hi: #cfd8e5;
+  --fs-hardware-lo: #455e7d;
+
+  --bg-studio: #0c1726;
+  --bg-case: #112136;
+  --bg-case-edge: #385984;
+  --bg-chassis: #1b3252;
+  --bg-plate: #213d63;
+  --bg-plate-alt: #1d3659;
+  --bg-recess: #0e1d30;
+  --bg-toolbar: #102035;
+  --bg-control: #172e4c;
+  --bg-control-hover: #244570;
+  --bg-keybed: #102035;
+
+  --text-primary: #f3f6fb;
+  --text-secondary: #d7e3f4;
+  --text-muted: #c2d3e8;
+  --text-accent: #ffd56b;
+  --text-on-accent: #132238;
+
+  --accent: #ffc947;
+  --accent-bright: #ffdb7d;
+  --accent-glow: rgb(255 201 71 / 0.55);
+  --accent-soft: rgb(255 201 71 / 0.18);
+  --focus-ring: #ffc947;
+
+  --border-panel: #6d8cb5;
+  --border-subtle: #4d6f9c;
+  --border-strong: #c2d3e8;
+
+  --slider-track: #7695bd;
+  --slider-groove: #0c1828;
+  --slider-fill: #ffc947;
+  --slider-cap: #13253d;
+  --slider-cap-hi: #2e4f7c;
+  --slider-cap-edge: #0a1421;
+  --slider-led: #ffd56b;
+  --tick-color: rgb(243 246 251 / 0.4);
+  --tick-major: rgb(243 246 251 / 0.72);
+
+  --silkscreen-flow: rgb(255 201 71 / 0.48);
+  --stripe-1: #ffc947;
+  --stripe-2: #f3f6fb;
+  --stripe-3: #8db5e8;
+
+  --scope-bg: #08121f;
+  --scope-grid: rgb(255 201 71 / 0.15);
+  --scope-trace-l: #ffc947;
+  --scope-trace-r: #6ee7e7;
+
+  --grille-bg: #0f1e33;
+  --grille-dot: #1f395c;
+  --grille-rim: #4b6d99;
+
+  --scrollbar-thumb: #7695bd;
+  --scrollbar-track: #102035;
+
+  --shadow-module: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 3px rgb(0 0 0 / 0.42);
+  --shadow-case: 0 22px 48px rgb(0 0 0 / 0.62), inset 0 1px 0 rgb(255 255 255 / 0.12);
+  --shadow-cap: 0 2px 4px rgb(0 0 0 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.22);
+  --brand-stripe: linear-gradient(90deg, #ffc947 0% 42%, #f3f6fb 42% 54%, #8db5e8 54% 100%);
+  --panel-backdrop: #1b3252;
+  --dialog-backdrop: rgb(6 12 22 / 0.78);
+  --badge-out-bg: #ffc947;
+  --badge-out-fg: #132238;
+  --badge-in-bg: #0e1d30;
+  --badge-in-fg: #f3f6fb;
+  --badge-bi-bg: #172e4c;
+  --badge-bi-fg: #ffd56b;
+  --jack-compat: #ffd56b;
+}
+
+/* ----------------------------------------------------------------------------
+ * Base reset & global utilities
+ * ---------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.4;
+  background-color: var(--bg-studio);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-block-size: 100dvb;
+  background:
+    radial-gradient(ellipse 110% 70% at 50% -10%, rgb(255 255 255 / 0.045), transparent 60%),
+    var(--bg-studio);
+  color: var(--text-primary);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--text-on-accent);
+}
+
+/* Visually hidden utility keeping focusable skip links visible when focused */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  inline-size: 1px !important;
+  block-size: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  z-index: 1000;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--focus-ring);
+  background: var(--bg-recess);
+  color: var(--text-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Scrollbar theming (thickness kept auto for accessible drag targets) */
+* {
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Forced Colors / High Contrast Mode fallbacks */
+@media (forced-colors: active) {
+  :root,
+  [data-theme='classic'],
+  [data-theme='grey'],
+  [data-theme='blue'] {
+    --bg-studio: Canvas;
+    --bg-case: Canvas;
+    --bg-chassis: Canvas;
+    --bg-plate: Canvas;
+    --bg-plate-alt: Canvas;
+    --bg-recess: Canvas;
+    --bg-toolbar: Canvas;
+    --bg-control: ButtonFace;
+    --bg-control-hover: ButtonFace;
+    --bg-keybed: Canvas;
+    --text-primary: CanvasText;
+    --text-secondary: CanvasText;
+    --text-muted: CanvasText;
+    --text-accent: Highlight;
+    --text-on-accent: HighlightText;
+    --accent: Highlight;
+    --accent-bright: Highlight;
+    --focus-ring: Highlight;
+    --border-panel: CanvasText;
+    --border-subtle: CanvasText;
+    --border-strong: CanvasText;
+    --slider-track: CanvasText;
+    --slider-groove: Canvas;
+    --slider-fill: Highlight;
+    --slider-cap: ButtonFace;
+    --slider-cap-hi: ButtonFace;
+    --slider-cap-edge: ButtonText;
+    --slider-led: Highlight;
+    --badge-out-bg: Highlight;
+    --badge-out-fg: HighlightText;
+    --badge-in-bg: Canvas;
+    --badge-in-fg: CanvasText;
+    --badge-bi-bg: ButtonFace;
+    --badge-bi-fg: ButtonText;
+    --jack-compat: Highlight;
+    --fs-panel-bg: Canvas;
+    --fs-line: CanvasText;
+    --fs-line-strong: CanvasText;
+    --fs-line-dim: CanvasText;
+  }
+}

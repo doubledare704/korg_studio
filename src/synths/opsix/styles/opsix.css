@@ -1,0 +1,1349 @@
+/* ============================================================================
+ * Korg opsix — Altered FM Hardware Synthesizer Stylesheet
+ * Strictly scoped under .opsix-root. Zero leakage to sibling synthesizers.
+ * Matte charcoal-slate anodized faceplate + signature electric mint-teal
+ * (#36d6a8 / #58f0c8) + dynamic tri-color Operator Mixer LEDs:
+ *   - Carrier:   #ff5a5f (Red, badge C)
+ *   - Modulator: #38bdf8 (Blue, badge M)
+ *   - Hybrid/FB: #c084fc (Purple, badge C+M / M·FB / C·FB)
+ * ============================================================================ */
+
+.opsix-root {
+  color-scheme: dark;
+  --opsix-font-sans: 'Inter', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --opsix-font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --opsix-studio: #0d1013;
+  --opsix-chassis: #14181c;
+  --opsix-plate: #1b2127;
+  --opsix-plate-alt: #1f252b;
+  --opsix-recess: #090c0f;
+  --opsix-control: #232a31;
+  --opsix-control-hover: #2c353e;
+
+  --opsix-text: #f1f5f7;
+  --opsix-text-sec: #cfd8de;
+  --opsix-text-muted: #98a6b0;
+
+  --opsix-accent: #36d6a8;
+  --opsix-accent-hi: #58f0c8;
+  --opsix-accent-soft: rgb(54 214 168 / 0.16);
+  --opsix-accent-glow: rgb(88 240 200 / 0.48);
+  --opsix-on-accent: #091813;
+
+  --opsix-carrier: #ff5a5f;
+  --opsix-mod: #38bdf8;
+  --opsix-hybrid: #c084fc;
+  --opsix-danger: #f87171;
+
+  --opsix-border: #3d4852;
+  --opsix-border-hi: #647482;
+  --opsix-border-subtle: #2b333b;
+
+  --opsix-oled-bg: #040709;
+  --opsix-oled-border: #20313a;
+  --opsix-focus: #fde047;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 100%;
+  padding: clamp(10px, 1.8vw, 20px);
+  font-family: var(--opsix-font-sans);
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--opsix-text);
+  background:
+    radial-gradient(circle at 20% 0%, rgb(54 214 168 / 0.08), transparent 46%),
+    radial-gradient(circle at 86% 10%, rgb(56 189 248 / 0.07), transparent 44%),
+    var(--opsix-studio);
+}
+
+.opsix-root,
+.opsix-root *,
+.opsix-root *::before,
+.opsix-root *::after {
+  box-sizing: border-box;
+}
+
+.opsix-root [hidden],
+.opsix-root .opsix-btn[hidden],
+.opsix-root .opsix-oled-view[hidden] {
+  display: none !important;
+}
+
+.opsix-root :focus-visible {
+  outline: 2px solid var(--opsix-focus);
+  outline-offset: 2px;
+}
+
+/* ----------------------------------------------------------------------------
+ * Top Hardware Toolbar
+ * ---------------------------------------------------------------------------- */
+.opsix-toolbar {
+  max-width: 1560px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 12px 18px;
+  border: 1px solid var(--opsix-border);
+  border-bottom: 2px solid var(--opsix-accent);
+  border-radius: 10px 10px 4px 4px;
+  background: linear-gradient(180deg, #212830 0%, #161b20 100%);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.07);
+}
+
+.opsix-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.opsix-brand__row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.opsix-brand__korg {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: var(--opsix-text-sec);
+}
+
+.opsix-brand__model {
+  margin: 0;
+  font-size: clamp(1.55rem, 2.5vw, 2.05rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 18px rgb(54 214 168 / 0.24);
+}
+
+.opsix-brand__sub {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--opsix-accent-hi);
+}
+
+.opsix-preset-bar,
+.opsix-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.opsix-btn,
+.opsix-select,
+.opsix-preset-select,
+.opsix-algo-select,
+.opsix-bpm-input {
+  font: inherit;
+  color: var(--opsix-text);
+  background: var(--opsix-control);
+  border: 1px solid var(--opsix-border-hi);
+  border-radius: 5px;
+  transition: background 110ms ease, border-color 110ms ease, color 110ms ease;
+}
+
+.opsix-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 11px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  min-height: 32px;
+}
+
+.opsix-btn:hover:not(:disabled) {
+  background: var(--opsix-control-hover);
+  border-color: var(--opsix-accent);
+}
+
+.opsix-btn:disabled {
+  opacity: 0.72;
+  cursor: default;
+}
+
+.opsix-btn--icon {
+  min-width: 30px;
+  padding: 6px 8px;
+}
+
+.opsix-btn--compact {
+  padding: 4px 9px;
+  min-height: 28px;
+  font-size: 10px;
+}
+
+.opsix-btn[aria-pressed='true'] {
+  background: var(--opsix-accent-soft);
+  border-color: var(--opsix-accent-hi);
+  color: var(--opsix-accent-hi);
+}
+
+.opsix-btn--danger {
+  border-color: rgb(248 113 113 / 0.55);
+  color: #fecaca;
+}
+
+.opsix-btn--danger:hover:not(:disabled) {
+  border-color: var(--opsix-danger);
+  background: rgb(248 113 113 / 0.18);
+}
+
+.opsix-btn--power {
+  background: var(--opsix-accent);
+  border-color: var(--opsix-accent-hi);
+  color: var(--opsix-on-accent);
+  font-weight: 800;
+  padding: 7px 14px;
+  min-height: 34px;
+}
+
+.opsix-btn--power:hover:not(:disabled) {
+  background: var(--opsix-accent-hi);
+  color: var(--opsix-on-accent);
+}
+
+.opsix-btn--power[data-active='true'] {
+  background: #103227;
+  color: var(--opsix-accent-hi);
+  border-color: var(--opsix-accent-hi);
+}
+
+.opsix-power-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #102a21;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.5);
+}
+
+.opsix-btn--power[data-active='true'] .opsix-power-led {
+  background: var(--opsix-accent-hi);
+  box-shadow: 0 0 8px var(--opsix-accent-hi);
+}
+
+.opsix-preset-select,
+.opsix-algo-select,
+.opsix-select {
+  padding: 6px 9px;
+  font-size: 12px;
+  background: var(--opsix-recess);
+  border-color: var(--opsix-border-hi);
+  color: #d7f8ec;
+  min-height: 32px;
+}
+
+.opsix-preset-select {
+  min-width: 190px;
+  max-width: 240px;
+  font-weight: 600;
+}
+
+.opsix-select--compact {
+  min-height: 28px;
+  padding: 4px 7px;
+  font-size: 11px;
+}
+
+/* Status Bar */
+.opsix-statusbar {
+  max-width: 1560px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 6px 14px;
+  font-size: 11.5px;
+  color: var(--opsix-text-sec);
+  background: #111519;
+  border: 1px solid var(--opsix-border-subtle);
+  border-radius: 5px;
+}
+
+.opsix-patch-tip {
+  color: var(--opsix-accent-hi);
+  font-size: 11px;
+}
+
+.opsix-voice-badge {
+  font-family: var(--opsix-font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--opsix-text);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #1c242b;
+  border: 1px solid var(--opsix-border);
+}
+
+/* ----------------------------------------------------------------------------
+ * Main Chassis & Module Cards
+ * ---------------------------------------------------------------------------- */
+.opsix-chassis {
+  max-width: 1560px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--opsix-border);
+  border-radius: 8px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgb(255 255 255 / 0.008) 0 2px,
+      transparent 2px 6px
+    ),
+    linear-gradient(180deg, #1b2127 0%, #14181c 100%);
+  box-shadow: 0 22px 48px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+
+.opsix-module {
+  border: 1px solid var(--opsix-border);
+  border-radius: 7px;
+  background: linear-gradient(180deg, #212830 0%, #181d22 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 4px 12px rgb(0 0 0 / 0.35);
+  padding: 11px 13px;
+  min-width: 0;
+}
+
+.opsix-module__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--opsix-border-subtle);
+}
+
+.opsix-module__head h2 {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--opsix-accent-hi);
+}
+
+/* ----------------------------------------------------------------------------
+ * Centerpiece: 6-Operator Mixer + Glowing OLED Display
+ * ---------------------------------------------------------------------------- */
+.opsix-centerpiece {
+  display: grid;
+  grid-template-columns: minmax(0, 1.42fr) minmax(320px, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.opsix-role-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.opsix-legend-chip {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  letter-spacing: 0.04em;
+}
+
+.opsix-legend-chip[data-role='carrier'] {
+  color: #ffc1c3;
+  background: rgb(255 90 95 / 0.16);
+  border-color: rgb(255 90 95 / 0.6);
+}
+
+.opsix-legend-chip[data-role='modulator'] {
+  color: #bae6fd;
+  background: rgb(56 189 248 / 0.15);
+  border-color: rgb(56 189 248 / 0.55);
+}
+
+.opsix-legend-chip[data-role='hybrid'] {
+  color: #e9d5ff;
+  background: rgb(192 132 252 / 0.16);
+  border-color: rgb(192 132 252 / 0.58);
+}
+
+.opsix-mixer-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(76px, 1fr));
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.opsix-strip {
+  --op-color: var(--opsix-carrier);
+  --op-color-soft: rgb(255 90 95 / 0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--opsix-border);
+  border-top: 3px solid var(--op-color);
+  background: linear-gradient(180deg, #1b2127 0%, #12161b 100%);
+  min-width: 76px;
+  transition: border-color 110ms ease, box-shadow 110ms ease, opacity 110ms ease;
+}
+
+.opsix-strip[data-role='carrier'],
+.opsix-op-editor[data-role='carrier'] {
+  --op-color: var(--opsix-carrier);
+  --op-color-soft: rgb(255 90 95 / 0.18);
+}
+
+.opsix-strip[data-role='modulator'],
+.opsix-op-editor[data-role='modulator'] {
+  --op-color: var(--opsix-mod);
+  --op-color-soft: rgb(56 189 248 / 0.16);
+}
+
+.opsix-strip[data-role='hybrid'],
+.opsix-op-editor[data-role='hybrid'] {
+  --op-color: var(--opsix-hybrid);
+  --op-color-soft: rgb(192 132 252 / 0.18);
+}
+
+.opsix-strip[data-selected='true'] {
+  border-color: var(--opsix-accent-hi);
+  border-top-color: var(--op-color);
+  box-shadow: 0 0 0 1px rgb(88 240 200 / 0.3), inset 0 0 22px rgb(88 240 200 / 0.06);
+}
+
+.opsix-strip[data-muted='true'] {
+  opacity: 0.56;
+}
+
+.opsix-strip__head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.opsix-strip__num {
+  font-family: var(--opsix-font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--opsix-text);
+}
+
+.opsix-role-badge {
+  font-family: var(--opsix-font-mono);
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--op-color-soft);
+  border: 1px solid var(--op-color);
+  white-space: nowrap;
+}
+
+.opsix-mode-pill {
+  width: 100%;
+  padding: 3px 6px;
+  font-family: var(--opsix-font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--opsix-accent-hi);
+  background: #0d1518;
+  border: 1px solid #355450;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.opsix-mode-pill:hover {
+  border-color: var(--opsix-accent-hi);
+}
+
+/* Vertical Level Fader inside LED Slot */
+.opsix-fader-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.opsix-fader-slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 128px;
+  padding: 8px 0;
+  border-radius: 6px;
+  background: var(--opsix-recess);
+  border: 1px solid var(--opsix-border-subtle);
+  box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.72), 0 0 12px var(--op-color-soft);
+}
+
+.opsix-strip-meter {
+  position: absolute;
+  left: 5px;
+  top: 10px;
+  bottom: 10px;
+  width: 4px;
+  border-radius: 999px;
+  background: #171f26;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+
+.opsix-strip-meter__fill {
+  width: 100%;
+  height: 100%;
+  background: var(--op-color);
+  transform-origin: bottom center;
+  transform: scaleY(0);
+  box-shadow: 0 0 6px var(--op-color);
+}
+
+.opsix-fader {
+  -webkit-appearance: none;
+  appearance: none;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 28px;
+  height: 112px;
+  background: transparent;
+  cursor: ns-resize;
+  margin: 0;
+}
+
+/* Separate WebKit and Firefox pseudo-element rules */
+.opsix-fader::-webkit-slider-runnable-track {
+  width: 5px;
+  border-radius: 999px;
+  background: linear-gradient(0deg, #1b242c 0%, var(--op-color) 100%);
+  box-shadow: 0 0 6px var(--op-color-soft);
+}
+
+.opsix-fader::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 12px;
+  margin-left: -8.5px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #e2e8ec 0%, #99a5af 48%, #e2e8ec 100%);
+  border: 1px solid #0e1216;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.8), inset 0 0 0 1px var(--op-color);
+}
+
+.opsix-fader::-moz-range-track {
+  width: 5px;
+  border-radius: 999px;
+  background: linear-gradient(0deg, #1b242c 0%, var(--op-color) 100%);
+}
+
+.opsix-fader::-moz-range-thumb {
+  width: 22px;
+  height: 12px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #e2e8ec 0%, #99a5af 48%, #e2e8ec 100%);
+  border: 1px solid #0e1216;
+}
+
+.opsix-strip__btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  width: 100%;
+}
+
+.opsix-strip-btn {
+  padding: 4px 2px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  border-radius: 4px;
+  border: 1px solid var(--opsix-border-hi);
+  background: #20272f;
+  color: var(--opsix-text-sec);
+  cursor: pointer;
+}
+
+.opsix-strip-btn--mute[aria-pressed='true'] {
+  background: rgb(255 90 95 / 0.28);
+  border-color: var(--opsix-carrier);
+  color: #ffe4e6;
+}
+
+.opsix-strip-btn--edit[aria-pressed='true'] {
+  background: var(--opsix-accent-soft);
+  border-color: var(--opsix-accent-hi);
+  color: var(--opsix-accent-hi);
+}
+
+/* ----------------------------------------------------------------------------
+ * Glowing OLED Display Panel
+ * ---------------------------------------------------------------------------- */
+.opsix-oled-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.opsix-oled-bezel {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  border-radius: 8px;
+  padding: 8px;
+  background: #0a0e12;
+  border: 2px solid #2b3842;
+  box-shadow: inset 0 2px 12px rgb(0 0 0 / 0.9), 0 0 20px rgb(54 214 168 / 0.08);
+}
+
+.opsix-oled-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.opsix-oled-tab {
+  padding: 5px 8px;
+  font-family: var(--opsix-font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--opsix-text-muted);
+  background: #10171c;
+  border: 1px solid #22303a;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.opsix-oled-tab[aria-selected='true'] {
+  color: var(--opsix-oled-bg);
+  background: var(--opsix-accent-hi);
+  border-color: var(--opsix-accent-hi);
+  box-shadow: 0 0 10px var(--opsix-accent-glow);
+}
+
+.opsix-oled-screen {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 224px;
+  padding: 9px 10px;
+  border-radius: 5px;
+  background:
+    radial-gradient(circle at 50% 45%, rgb(54 214 168 / 0.06), transparent 72%),
+    var(--opsix-oled-bg);
+  border: 1px solid var(--opsix-oled-border);
+  overflow: hidden;
+}
+
+.opsix-oled-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 4px;
+}
+
+.opsix-oled-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--opsix-font-mono);
+}
+
+.opsix-oled-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--opsix-accent-hi);
+}
+
+.opsix-oled-sub,
+.opsix-oled-foot {
+  font-family: var(--opsix-font-mono);
+  font-size: 10px;
+  color: #8ab8b0;
+}
+
+.opsix-oled-foot {
+  text-align: center;
+  padding-top: 2px;
+}
+
+.opsix-algo-svg,
+.opsix-op-svg {
+  width: 100%;
+  flex: 1 1 auto;
+  max-height: 196px;
+}
+
+.opsix-algo-node {
+  cursor: pointer;
+}
+
+.opsix-algo-node:hover rect:first-of-type {
+  filter: brightness(1.3);
+}
+
+.opsix-scope-canvas {
+  width: 100%;
+  height: 184px;
+  border-radius: 4px;
+  background: #040709;
+}
+
+.opsix-algo-nav {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 32px;
+  gap: 6px;
+  align-items: center;
+}
+
+.opsix-algo-select {
+  font-family: var(--opsix-font-mono);
+  font-weight: 700;
+  font-size: 11.5px;
+  width: 100%;
+}
+
+/* ----------------------------------------------------------------------------
+ * Rotary Knobs (accessible native range overlay)
+ * ---------------------------------------------------------------------------- */
+.opsix-knob {
+  --knob-size: 42px;
+  --ring-size: 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 68px;
+}
+
+.opsix-knob--compact {
+  --knob-size: 36px;
+  --ring-size: 46px;
+  min-width: 64px;
+}
+
+.opsix-ctrl-label {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--opsix-text-sec);
+  text-align: center;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.opsix-ctrl-readout {
+  font-family: var(--opsix-font-mono);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: #cff6e9;
+  background: #0e1419;
+  border: 1px solid var(--opsix-border-subtle);
+  border-radius: 3px;
+  padding: 1px 5px;
+  min-width: 48px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.opsix-knob__dial {
+  position: relative;
+  width: var(--ring-size);
+  height: var(--ring-size);
+  display: grid;
+  place-items: center;
+  --knob-norm: 0.5;
+  --knob-angle: 0deg;
+}
+
+.opsix-knob__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 225deg,
+    #2f3a44 0deg 270deg,
+    transparent 270deg 360deg
+  );
+  -webkit-mask: radial-gradient(circle, transparent 58%, #000 60% 100%);
+  mask: radial-gradient(circle, transparent 58%, #000 60% 100%);
+}
+
+.opsix-knob__arc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 225deg,
+    var(--opsix-accent-hi) 0deg calc(var(--knob-norm) * 270deg),
+    transparent calc(var(--knob-norm) * 270deg) 360deg
+  );
+  -webkit-mask: radial-gradient(circle, transparent 58%, #000 60% 100%);
+  mask: radial-gradient(circle, transparent 58%, #000 60% 100%);
+}
+
+.opsix-knob__cap {
+  position: relative;
+  width: var(--knob-size);
+  height: var(--knob-size);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, #3c4652 0%, #151a20 68%, #0b0e12 100%);
+  border: 1px solid #090c0f;
+  box-shadow: 0 4px 8px rgb(0 0 0 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.16);
+  transform: rotate(var(--knob-angle));
+  pointer-events: none;
+}
+
+.opsix-knob__pointer {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 2.5px;
+  height: 36%;
+  margin-left: -1.25px;
+  border-radius: 999px;
+  background: var(--opsix-accent-hi);
+  box-shadow: 0 0 5px var(--opsix-accent-glow);
+}
+
+.opsix-knob__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.opsix-knob__input:focus-visible + * ,
+.opsix-knob__dial:has(.opsix-knob__input:focus-visible) {
+  outline: 2px solid var(--opsix-focus);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+/* ----------------------------------------------------------------------------
+ * Selected Operator Editor Strip
+ * ---------------------------------------------------------------------------- */
+.opsix-op-editor {
+  border-left: 4px solid var(--op-color);
+}
+
+.opsix-op-editor__title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.opsix-op-editor__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 18px;
+  margin-bottom: 12px;
+}
+
+.opsix-field-group,
+.opsix-select-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.opsix-seg-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  background: var(--opsix-recess);
+  border: 1px solid var(--opsix-border);
+  border-radius: 5px;
+  padding: 2px;
+}
+
+.opsix-seg-btn {
+  padding: 5px 9px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--opsix-text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.opsix-seg-btn:hover {
+  color: var(--opsix-text);
+}
+
+.opsix-seg-btn[aria-pressed='true'] {
+  background: var(--opsix-accent-soft);
+  border-color: var(--opsix-accent-hi);
+  color: var(--opsix-accent-hi);
+}
+
+.opsix-knob-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px 12px;
+}
+
+/* ----------------------------------------------------------------------------
+ * Global Synthesis Modules Grid
+ * ---------------------------------------------------------------------------- */
+.opsix-global-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 12px;
+}
+
+.opsix-mod-fx {
+  grid-column: span 2;
+}
+
+.opsix-module__body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.opsix-row-divider {
+  width: 1px;
+  height: 54px;
+  background: var(--opsix-border-subtle);
+  align-self: center;
+}
+
+.opsix-lfo-row {
+  display: grid;
+  grid-template-columns: 92px 86px 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: 5px;
+  background: #14191e;
+  border: 1px solid var(--opsix-border-subtle);
+}
+
+.opsix-lfo-label {
+  font-family: var(--opsix-font-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--opsix-text-sec);
+}
+
+.opsix-lfo-knobs {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.opsix-unison-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.opsix-fx-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+/* ----------------------------------------------------------------------------
+ * Performance Deck & 37-Key Keyboard
+ * ---------------------------------------------------------------------------- */
+.opsix-perf {
+  border: 1px solid var(--opsix-border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  background: linear-gradient(180deg, #1b2127 0%, #101418 100%);
+}
+
+.opsix-perf-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  margin-bottom: 12px;
+}
+
+.opsix-perf-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.opsix-oct-readout {
+  font-family: var(--opsix-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--opsix-accent-hi);
+  min-width: 54px;
+  text-align: center;
+}
+
+.opsix-bpm-input {
+  width: 60px;
+  padding: 4px 6px;
+  min-height: 28px;
+  font-family: var(--opsix-font-mono);
+  font-size: 11.5px;
+  background: var(--opsix-recess);
+}
+
+.opsix-midi-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--opsix-font-mono);
+  font-size: 10.5px;
+  color: var(--opsix-text-muted);
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--opsix-border);
+  background: var(--opsix-recess);
+}
+
+.opsix-midi-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #33414c;
+}
+
+.opsix-midi-badge[data-connected='true'] {
+  color: var(--opsix-accent-hi);
+  border-color: var(--opsix-accent);
+}
+
+.opsix-midi-badge[data-connected='true'] .opsix-midi-led {
+  background: var(--opsix-accent-hi);
+  box-shadow: 0 0 7px var(--opsix-accent-hi);
+}
+
+.opsix-qwerty-hint {
+  font-family: var(--opsix-font-mono);
+  font-size: 10.5px;
+  color: var(--opsix-text-muted);
+}
+
+.opsix-keybed-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.opsix-wheels {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #0c1014;
+  border: 1px solid var(--opsix-border-subtle);
+}
+
+.opsix-wheel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.opsix-wheel__input {
+  -webkit-appearance: none;
+  appearance: none;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 24px;
+  height: 112px;
+  background: transparent;
+  cursor: ns-resize;
+}
+
+.opsix-wheel__input::-webkit-slider-runnable-track {
+  width: 14px;
+  border-radius: 7px;
+  background: repeating-linear-gradient(0deg, #1b2229 0 6px, #0f1419 6px 9px);
+  border: 1px solid #3c4752;
+}
+
+.opsix-wheel__input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 10px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: var(--opsix-accent-hi);
+  border: 1px solid #0a1714;
+  box-shadow: 0 0 8px var(--opsix-accent-glow);
+}
+
+.opsix-wheel__input::-moz-range-track {
+  width: 14px;
+  border-radius: 7px;
+  background: #1b2229;
+  border: 1px solid #3c4752;
+}
+
+.opsix-wheel__input::-moz-range-thumb {
+  width: 18px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--opsix-accent-hi);
+  border: 1px solid #0a1714;
+}
+
+.opsix-keyboard-scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.opsix-keyboard {
+  --white-count: 22;
+  --key-w: 44px;
+  --black-w: 27px;
+  position: relative;
+  display: flex;
+  width: calc(var(--white-count) * var(--key-w));
+  height: 148px;
+  user-select: none;
+  touch-action: none;
+}
+
+.opsix-key {
+  flex: none;
+  padding: 0 0 8px;
+  border-radius: 0 0 5px 5px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font-family: var(--opsix-font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.opsix-key--white {
+  width: var(--key-w);
+  height: 144px;
+  color: #2b3840;
+  background: linear-gradient(180deg, #f3f6f8 0%, #dce2e6 88%, #c3cdd4 100%);
+  border: 1px solid #7f8f99;
+}
+
+.opsix-key--black {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  width: var(--black-w);
+  height: 92px;
+  background: linear-gradient(90deg, #0d1115 0%, #2b333c 46%, #0b0e12 100%);
+  border: 1px solid #040608;
+  box-shadow: 0 4px 6px rgb(0 0 0 / 0.65);
+}
+
+.opsix-key[aria-pressed='true'] {
+  background: linear-gradient(180deg, var(--opsix-accent-hi), var(--opsix-accent));
+  color: var(--opsix-on-accent);
+  box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.25), 0 0 12px var(--opsix-accent-glow);
+}
+
+/* ----------------------------------------------------------------------------
+ * Native <dialog> Manual & Save Dialogs (scoped inside .opsix-root)
+ * ---------------------------------------------------------------------------- */
+.opsix-dialog {
+  max-width: min(680px, 94vw);
+  width: 100%;
+  color: var(--opsix-text);
+  background: #161c22;
+  border: 1px solid var(--opsix-accent);
+  border-radius: 10px;
+  padding: 0;
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.78);
+}
+
+.opsix-dialog--compact {
+  max-width: min(420px, 92vw);
+}
+
+.opsix-dialog::backdrop {
+  background: rgb(4 7 9 / 0.8);
+}
+
+.opsix-dialog__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--opsix-border);
+  background: #1d242c;
+}
+
+.opsix-dialog__head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--opsix-accent-hi);
+}
+
+.opsix-dialog__body {
+  padding: 16px 20px;
+  max-height: 74vh;
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.opsix-dialog__body h3 {
+  margin: 14px 0 6px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--opsix-accent-hi);
+}
+
+.opsix-dialog__body ul {
+  margin: 0 0 8px;
+  padding-left: 18px;
+}
+
+.opsix-dialog__body kbd {
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--opsix-border-hi);
+  background: #0d1216;
+  font-family: var(--opsix-font-mono);
+  font-size: 11px;
+}
+
+.opsix-note {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--opsix-accent);
+  background: rgb(54 214 168 / 0.08);
+  color: #d6f7ec;
+  font-size: 12px;
+}
+
+.opsix-save-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+}
+
+.opsix-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--opsix-text-sec);
+}
+
+.opsix-form-field input {
+  padding: 8px 10px;
+  font: inherit;
+  color: var(--opsix-text);
+  background: var(--opsix-recess);
+  border: 1px solid var(--opsix-border-hi);
+  border-radius: 5px;
+}
+
+.opsix-dialog__foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+/* ----------------------------------------------------------------------------
+ * Responsive Breakpoints & Accessibility Media Queries
+ * ---------------------------------------------------------------------------- */
+@media (max-width: 1080px) {
+  .opsix-centerpiece {
+    grid-template-columns: 1fr;
+  }
+  .opsix-mod-fx {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 680px) {
+  .opsix-toolbar {
+    padding: 10px 12px;
+  }
+  .opsix-keybed-row {
+    grid-template-columns: 1fr;
+  }
+  .opsix-wheels {
+    justify-content: center;
+  }
+  .opsix-lfo-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (forced-colors: active) {
+  .opsix-strip[data-selected='true'],
+  .opsix-btn[aria-pressed='true'],
+  .opsix-seg-btn[aria-pressed='true'],
+  .opsix-key[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opsix-root * {
+    transition: none !important;
+  }
+}

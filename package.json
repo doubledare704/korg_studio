@@ -1,0 +1,19 @@
+{
+  "name": "korg-arp-2600-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Web recreation of the Korg ARP 2600 semi-modular analog synthesizer built with TypeScript 7 and a custom sample-accurate AudioWorklet DSP engine.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  }
+}

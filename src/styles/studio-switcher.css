@@ -1,0 +1,100 @@
+/* ============================================================================
+ * Studio Synthesizer Switcher Bar (Scoped with .studio-switcher-*)
+ * High contrast across all ARP 2600 & MS-20 themes.
+ * ============================================================================ */
+
+.studio-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 6px 16px;
+  background: #0b0c0f;
+  color: #f4f5f7;
+  border-block-end: 1px solid #484e58;
+  font-family: 'Inter', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.studio-switcher__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d6dbe3;
+}
+
+.studio-switcher__dot {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: #ff7a2b;
+  box-shadow: 0 0 8px rgb(255 122 43 / 0.75);
+}
+
+.studio-switcher__tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.studio-switcher__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 30px;
+  padding: 4px 12px;
+  border: 1px solid #6b7280;
+  border-radius: 4px;
+  background: #17191e;
+  color: #e6e9ee;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 110ms ease, border-color 110ms ease, color 110ms ease;
+}
+
+.studio-switcher__tab:hover {
+  background: #23262e;
+  border-color: #a1a8b5;
+}
+
+.studio-switcher__tab:focus-visible {
+  outline: 2px solid #ffd166;
+  outline-offset: 2px;
+}
+
+.studio-switcher__tab[aria-pressed='true'] {
+  background: #f4f5f7;
+  color: #111216;
+  border-color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.studio-switcher__tag {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  font-size: 0.62rem;
+  font-weight: 700;
+  opacity: 0.82;
+}
+
+.studio-host {
+  min-block-size: calc(100dvb - 43px);
+}
+
+@media (forced-colors: active) {
+  .studio-switcher {
+    border-block-end: 2px solid CanvasText;
+  }
+
+  .studio-switcher__tab[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+  }
+}
