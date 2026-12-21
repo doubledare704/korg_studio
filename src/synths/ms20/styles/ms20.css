@@ -415,12 +415,22 @@
 }
 
 .ms20-root .ms20-swatch {
+  display: grid;
+  place-items: center;
   inline-size: 18px;
   block-size: 18px;
   padding: 0;
   border-radius: 50%;
   border: 2px solid var(--ms20-border);
+  background: var(--swatch-color, var(--ms20-accent));
   cursor: pointer;
+}
+
+.ms20-root .ms20-swatch--auto {
+  background: conic-gradient(#f5a623, #e5484d, #e6e8ec, #2ec4b6, #8ac926, #4a90e2, #f5a623);
+  font-size: 0.5rem;
+  font-weight: 800;
+  color: #141518;
 }
 
 .ms20-root .ms20-swatch[aria-pressed='true'] {
@@ -1943,6 +1953,20 @@
 
 .ms20-root .ms20-piano-keys[data-hints='true'] .ms20-piano-key__hint {
   display: inline-block;
+}
+
+.ms20-root dialog.ms20-dialog {
+  padding: 0;
+  border: 2px solid var(--ms20-border-strong);
+  border-radius: var(--ms20-radius-lg);
+  background: var(--ms20-plate);
+  color: var(--ms20-text);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.65);
+}
+
+.ms20-root dialog.ms20-dialog::backdrop {
+  background: var(--ms20-dialog-backdrop);
+  backdrop-filter: blur(3px);
 }
 
 /* ----------------------------------------------------------------------------

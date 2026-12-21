@@ -13,6 +13,18 @@ export type ParsePatchResult<TPreset> =
   | { ok: true; preset: TPreset }
   | { ok: false; error: string };
 
+export interface PresetControllerUi {
+  readonly infoBarClass?: string;
+  readonly groupClass?: string;
+  readonly labelClass?: string;
+  readonly selectClass?: string;
+  readonly buttonClass?: string;
+  readonly hiddenClass?: string;
+  readonly textPrimaryVar?: string;
+  readonly textAccentVar?: string;
+  readonly fontMonoVar?: string;
+}
+
 export interface PresetControllerConfig<TPreset extends BasePreset> {
   factoryPresets: readonly TPreset[];
   factoryGroupLabel: string;
@@ -21,6 +33,8 @@ export interface PresetControllerConfig<TPreset extends BasePreset> {
   defaultExportDescription: string;
   selectId: string;
   importInputId: string;
+  idPrefix?: string;
+  ui?: PresetControllerUi;
   saveDialog: Omit<SavePatchDialogOptions, 'onSave'>;
   loadUserPatches: () => TPreset[];
   saveUserPatch: (patch: TPreset) => TPreset[];
@@ -54,31 +68,43 @@ export interface PresetController<TPreset extends BasePreset> {
 export function createPresetController<TPreset extends BasePreset>(
   config: PresetControllerConfig<TPreset>,
 ): PresetController<TPreset> {
+  const ui = config.ui;
+  const infoBarClass = ui?.infoBarClass ?? 'topbar';
+  const groupClass = ui?.groupClass ?? 'topbar__group';
+  const labelClass = ui?.labelClass ?? 'topbar__label';
+  const selectClass = ui?.selectClass ?? 'tb-select';
+  const buttonClass = ui?.buttonClass ?? 'tb-btn';
+  const hiddenClass = ui?.hiddenClass ?? 'visually-hidden';
+  const textPrimaryVar = ui?.textPrimaryVar ?? 'var(--text-primary)';
+  const textAccentVar = ui?.textAccentVar ?? 'var(--text-accent)';
+  const fontMonoVar = ui?.fontMonoVar ?? 'var(--font-mono)';
+  const idPrefix = config.idPrefix ?? 'user';
+
   let userPatches: TPreset[] = config.loadUserPatches();
   let activePresetId = config.factoryPresets[0]?.id ?? 'init';
 
   const getAllPresets = (): TPreset[] => [...config.factoryPresets, ...userPatches];
 
   // --- Info Strip ---
-  const infoBar = el('div', 'topbar');
+  const infoBar = el('div', infoBarClass);
   infoBar.style.paddingBlock = '5px';
   infoBar.style.gap = '8px 16px';
   infoBar.style.fontSize = '0.72rem';
-  const catBadge = el('span', 'topbar__label');
+  const catBadge = el('span', labelClass);
   const descEl = el('span');
-  descEl.style.color = 'var(--text-primary)';
+  descEl.style.color = textPrimaryVar;
   const tipEl = el('span');
-  tipEl.style.color = 'var(--text-accent)';
-  tipEl.style.fontFamily = 'var(--font-mono)';
+  tipEl.style.color = textAccentVar;
+  tipEl.style.fontFamily = fontMonoVar;
   tipEl.style.marginInlineStart = 'auto';
   infoBar.append(catBadge, descEl, tipEl);
 
   // --- Toolbar Controls ---
-  const group = el('div', 'topbar__group');
-  const label = el('label', 'topbar__label', 'PATCH');
+  const group = el('div', groupClass);
+  const label = el('label', labelClass, 'PATCH');
   label.htmlFor = config.selectId;
 
-  const select = el('select', 'tb-select');
+  const select = el('select', selectClass);
   select.id = config.selectId;
   select.addEventListener('change', () => {
     const found = getAllPresets().find((p) => p.id === select.value);
@@ -132,12 +158,12 @@ export function createPresetController<TPreset extends BasePreset>(
     if (next) applyPreset(next);
   };
 
-  const prevBtn = el('button', 'tb-btn', '◀');
+  const prevBtn = el('button', buttonClass, '◀');
   prevBtn.type = 'button';
   prevBtn.setAttribute('aria-label', 'Previous patch');
   prevBtn.addEventListener('click', () => step(-1));
 
-  const nextBtn = el('button', 'tb-btn', '▶');
+  const nextBtn = el('button', buttonClass, '▶');
   nextBtn.type = 'button';
   nextBtn.setAttribute('aria-label', 'Next patch');
   nextBtn.addEventListener('click', () => step(1));
@@ -146,7 +172,7 @@ export function createPresetController<TPreset extends BasePreset>(
     ...config.saveDialog,
     onSave: ({ name, notes }) => {
       const patch = config.createUserPreset({
-        id: `user-${slugify(name)}-${Date.now().toString(36)}`,
+        id: `${idPrefix}-${slugify(name)}-${Date.now().toString(36)}`,
         name,
         category: 'User Patch',
         description: notes || config.defaultExportDescription,
@@ -159,11 +185,11 @@ export function createPresetController<TPreset extends BasePreset>(
     },
   });
 
-  const saveBtn = el('button', 'tb-btn', 'SAVE');
+  const saveBtn = el('button', buttonClass, 'SAVE');
   saveBtn.type = 'button';
   saveBtn.addEventListener('click', () => saveDialogHandle.open());
 
-  const deleteBtn = el('button', 'tb-btn', 'DEL');
+  const deleteBtn = el('button', buttonClass, 'DEL');
   deleteBtn.type = 'button';
   deleteBtn.hidden = true;
   deleteBtn.setAttribute('aria-label', 'Delete selected user patch');
@@ -175,7 +201,7 @@ export function createPresetController<TPreset extends BasePreset>(
     config.onAnnounce('User patch deleted');
   });
 
-  const exportBtn = el('button', 'tb-btn', 'EXPORT');
+  const exportBtn = el('button', buttonClass, 'EXPORT');
   exportBtn.type = 'button';
   exportBtn.title = 'Download current patch as JSON';
   exportBtn.addEventListener('click', () => {
@@ -188,12 +214,12 @@ export function createPresetController<TPreset extends BasePreset>(
     config.onAnnounce('Patch exported as JSON');
   });
 
-  const importInput = el('input', 'visually-hidden');
+  const importInput = el('input', hiddenClass);
   importInput.type = 'file';
   importInput.accept = '.json,application/json';
   importInput.id = config.importInputId;
 
-  const importBtn = el('button', 'tb-btn', 'IMPORT');
+  const importBtn = el('button', buttonClass, 'IMPORT');
   importBtn.type = 'button';
   importBtn.title = 'Import a JSON patch file';
   importBtn.addEventListener('click', () => importInput.click());

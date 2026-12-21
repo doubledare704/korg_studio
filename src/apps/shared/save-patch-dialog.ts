@@ -1,5 +1,11 @@
 import { el } from './studio-utils.ts';
 
+export interface SavePatchDialogCssVars {
+  readonly borderStrong?: string;
+  readonly bgRecess?: string;
+  readonly textPrimary?: string;
+}
+
 export interface SavePatchDialogOptions {
   dialogClass: string;
   title: string;
@@ -10,6 +16,7 @@ export interface SavePatchDialogOptions {
   notesPlaceholder: string;
   buttonClass?: string;
   confirmButtonClass?: string;
+  cssVars?: SavePatchDialogCssVars;
   onSave: (entry: { name: string; notes: string }) => void;
 }
 
@@ -21,6 +28,9 @@ export interface SavePatchDialogHandle {
 export function createSavePatchDialog(options: SavePatchDialogOptions): SavePatchDialogHandle {
   const btnClass = options.buttonClass ?? 'tb-btn';
   const confirmClass = options.confirmButtonClass ?? 'tb-btn tb-btn--power';
+  const borderStrong = options.cssVars?.borderStrong ?? 'var(--border-strong)';
+  const bgRecess = options.cssVars?.bgRecess ?? 'var(--bg-recess)';
+  const textPrimary = options.cssVars?.textPrimary ?? 'var(--text-primary)';
 
   const dialog = el('dialog', options.dialogClass);
   dialog.style.maxInlineSize = '420px';
@@ -50,9 +60,9 @@ export function createSavePatchDialog(options: SavePatchDialogOptions): SavePatc
   nameInput.placeholder = options.namePlaceholder;
   nameInput.style.padding = '7px 10px';
   nameInput.style.borderRadius = '4px';
-  nameInput.style.border = '1px solid var(--border-strong)';
-  nameInput.style.background = 'var(--bg-recess)';
-  nameInput.style.color = 'var(--text-primary)';
+  nameInput.style.border = `1px solid ${borderStrong}`;
+  nameInput.style.background = bgRecess;
+  nameInput.style.color = textPrimary;
 
   const notesLabel = el('label', undefined, 'Notes (optional)');
   notesLabel.htmlFor = options.notesInputId;
@@ -65,9 +75,9 @@ export function createSavePatchDialog(options: SavePatchDialogOptions): SavePatc
   notesInput.placeholder = options.notesPlaceholder;
   notesInput.style.padding = '7px 10px';
   notesInput.style.borderRadius = '4px';
-  notesInput.style.border = '1px solid var(--border-strong)';
-  notesInput.style.background = 'var(--bg-recess)';
-  notesInput.style.color = 'var(--text-primary)';
+  notesInput.style.border = `1px solid ${borderStrong}`;
+  notesInput.style.background = bgRecess;
+  notesInput.style.color = textPrimary;
 
   const actions = el('div');
   actions.style.display = 'flex';

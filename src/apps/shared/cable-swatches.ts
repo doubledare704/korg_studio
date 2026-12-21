@@ -9,8 +9,9 @@ export function createCableSwatches(
   colors: readonly CableColorOption[],
   onSelect: (mode: string | 'auto') => void,
   classPrefix = 'cable-swatch',
+  containerClass = `${classPrefix}es`,
 ): HTMLElement {
-  const container = el('div', `${classPrefix}es`);
+  const container = el('div', containerClass);
   container.setAttribute('role', 'group');
   container.setAttribute('aria-label', 'New cable color');
 
