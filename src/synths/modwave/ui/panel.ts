@@ -1,17 +1,21 @@
 import '../styles/modwave.css';
 
 import { Arpeggiator } from '../../../audio/arpeggiator.ts';
-import { MidiController } from '../../../audio/midi.ts';
+import { MidiController, midiNormToBpm } from '../../../audio/midi.ts';
+import { MidiSectionPager, mapMidiNormToSpec } from '../../../audio/midi-pager.ts';
+import { createMidiPageHighlighter } from '../../../apps/shared/midi-page-ui.ts';
 import type { ArpMode } from '../../../shared/messages.ts';
 import { createModwaveBanks } from '../../../dsp/digital/wave-banks.ts';
 import { AudioEngine } from '../audio/audio-engine.ts';
 import { sampleMorphedWave } from '../dsp/engine.ts';
 import { PRESETS, type Preset } from '../presets/factory-presets.ts';
 import { exportPatchJson, importPatchJson, loadUserPatches, saveUserPatches } from '../presets/storage.ts';
+import { MODWAVE_MIDI_PAGES } from '../shared/midi-pages.ts';
 import {
   KAOSS_X_DEST_NAMES,
   KAOSS_Y_DEST_NAMES,
   MORPH_TYPE_NAMES,
+  PARAM_BY_ID,
   PARAM_SPECS,
   WAVE_BANK_NAMES,
   clampParam,
@@ -392,27 +396,6 @@ export function mountPanel(container: HTMLElement): { dispose(): void } {
     heldUiNotes.delete(midi);
     arp.noteOff(midi);
   };
-
-  const midi = new MidiController({
-    onNoteOn: (n, v) => handleUserNoteOn(n, v),
-    onNoteOff: (n) => handleUserNoteOff(n),
-    onPitchBend: (b) => {
-      audio.setPitchBend(b);
-      pitchWheel.value = String(b);
-    },
-    onModWheel: (m) => {
-      audio.setModWheel(m);
-      modWheel.value = String(m);
-    },
-    onSustain: (down) => {
-      audio.setSustain(down || holdOn);
-    },
-    onStatusChange: (status) => {
-      midiLed.dataset.on = String(status.connected);
-      midiText.textContent = status.connected ? status.label : 'MIDI: Ready';
-    },
-  });
-  void midi.init();
 
   // ---- Param & Preset Helpers ----
   const setParam = (id: ParamId, value: number, sendToEngine = true): void => {
@@ -1559,6 +1542,75 @@ export function mountPanel(container: HTMLElement): { dispose(): void } {
   root.append(topbar, presetDesc, oledStrip, panelDeck, perfDeck, manualDialog);
   container.appendChild(root);
 
+  // ---- Web MIDI Integration (Notes, Wheels, Sustain, Tempo, Paged Knobs CC 22–28 & Arrows CC 104–107) ----
+  const midiPageElements = new Map<string, HTMLElement>([
+    ['motion', motionBezel],
+    ['modknobs', modMod.section],
+    ['osc1', osc1Mod.section],
+    ['osc2', osc2Mod.section],
+    ['mix', mixMod.section],
+    ['filter', fltMod.section],
+    ['ampEnv', ampMod.section],
+    ['filterEnv', fEnvMod.section],
+    ['pitchEnv', pEnvMod.section],
+    ['lfo1', lfo1Mod.section],
+    ['lfo2', lfo2Mod.section],
+    ['kaoss', kaossMod.section],
+    ['fx_mod_dly', fxMod.section],
+    ['fx_rev_out', fxMod.section],
+  ]);
+
+  const midiPageHighlighter = createMidiPageHighlighter<ParamId>({
+    pageElements: midiPageElements,
+    getControlElement: (id) => controls.get(id)?.element,
+  });
+
+  const midiPager = new MidiSectionPager<ParamId>({
+    pages: MODWAVE_MIDI_PAGES,
+    initialPageId: 'modknobs',
+    onParamCc: (param, norm) => {
+      setParam(param, mapMidiNormToSpec(norm, PARAM_BY_ID[param]), true);
+    },
+    onPageChange: (snap) => {
+      midiPageHighlighter.applyPage(snap, true);
+    },
+    onActivity: (snap) => {
+      midiPageHighlighter.pulse(snap);
+    },
+  });
+  midiPageHighlighter.applyPage(midiPager.getSnapshot(), false);
+
+  const midi = new MidiController({
+    onNoteOn: (n, v) => handleUserNoteOn(n, v),
+    onNoteOff: (n) => handleUserNoteOff(n),
+    onPitchBend: (b) => {
+      audio.setPitchBend(b);
+      pitchWheel.value = String(b);
+    },
+    onModWheel: (m) => {
+      audio.setModWheel(m);
+      modWheel.value = String(m);
+    },
+    onSustain: (down) => {
+      audio.setSustain(down || holdOn);
+    },
+    onTempo: (norm) => {
+      const bpm = midiNormToBpm(norm, 50, 240);
+      bpmInput.value = String(bpm);
+      bpmOut.textContent = String(bpm);
+      arp.setBpm(bpm);
+    },
+    onControlChange: (cc, value) => {
+      midiPager.handleControlChange(cc, value);
+    },
+    onStatusChange: (status) => {
+      midiLed.dataset.on = String(status.connected);
+      midiText.textContent = status.connected ? status.label : 'MIDI: Ready';
+      midiPageHighlighter.setMidiConnected(status.connected);
+    },
+  });
+  void midi.init();
+
   const keyUpCleanup = (): void => {
     for (const [key, m] of activeQwerty) {
       activeQwerty.delete(key);
@@ -1585,6 +1637,7 @@ export function mountPanel(container: HTMLElement): { dispose(): void } {
       window.removeEventListener('beforeunload', onBeforeUnload);
       unsubTelemetry();
       arp.dispose();
+      midiPageHighlighter.dispose();
       midi.dispose();
       audio.dispose();
       root.remove();

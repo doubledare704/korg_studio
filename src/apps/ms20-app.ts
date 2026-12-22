@@ -1,7 +1,9 @@
 import '../synths/ms20/styles/ms20.css';
 
-import { MidiController } from '../audio/midi.ts';
+import { MidiController, midiNormToBpm } from '../audio/midi.ts';
+import { MidiSectionPager, mapMidiNormToSpec } from '../audio/midi-pager.ts';
 import { Ms20AudioEngine } from '../synths/ms20/audio/audio-engine.ts';
+import { MS20_MIDI_PAGES } from '../synths/ms20/shared/midi-pages.ts';
 import {
   MS20_FACTORY_PRESETS,
   type Ms20Preset,
@@ -14,6 +16,7 @@ import {
   serializeMs20Patch,
 } from '../synths/ms20/presets/storage.ts';
 import {
+  MS20_PARAM_BY_ID,
   createDefaultMs20Params,
   type Ms20ParamId,
   type Ms20ParamState,
@@ -28,6 +31,7 @@ import { buildMs20Panel } from '../synths/ms20/ui/panel-layout.ts';
 import { Ms20PatchOverlay } from '../synths/ms20/ui/patch-overlay.ts';
 import { Ms20ScopeBar } from '../synths/ms20/ui/scope-bar.ts';
 import { createCableSwatches } from './shared/cable-swatches.ts';
+import { createMidiPageHighlighter } from './shared/midi-page-ui.ts';
 import { createNoteRouter } from './shared/note-router.ts';
 import { createPresetController } from './shared/preset-controller.ts';
 import { createAnnouncer, createThemeStore, el } from './shared/studio-utils.ts';
@@ -335,7 +339,31 @@ export function mountMs20(container: HTMLElement): MountedSynth {
     scope.updatePeak(frame.peak);
   });
 
-  // --- Web MIDI Integration ---
+  // --- Web MIDI Integration (Notes, Wheel, Sustain, Tempo CC 21, Paged Knobs CC 22–28 & Arrows CC 104–107) ---
+  const midiPageHighlighter = createMidiPageHighlighter<Ms20ParamId>({
+    pageElements: panel.midiPages,
+    getControlElement: (id) => panel.controls.get(id)?.element,
+  });
+
+  const midiPager = new MidiSectionPager<Ms20ParamId>({
+    pages: MS20_MIDI_PAGES,
+    initialPageId: 'master',
+    onParamCc: (param, norm) => {
+      const value = mapMidiNormToSpec(norm, MS20_PARAM_BY_ID[param]);
+      currentParams[param] = value;
+      panel.setParamUI(param, value);
+      audio.setParam(param, value);
+    },
+    onPageChange: (snap) => {
+      midiPageHighlighter.applyPage(snap, true);
+      announcer.announce(`MIDI page: ${snap.badgeText}`);
+    },
+    onActivity: (snap) => {
+      midiPageHighlighter.pulse(snap);
+    },
+  });
+  midiPageHighlighter.applyPage(midiPager.getSnapshot(), false);
+
   const midi = new MidiController({
     onNoteOn: (midiNote, vel) => noteRouter.noteOn(midiNote, vel),
     onNoteOff: (midiNote) => noteRouter.noteOff(midiNote),
@@ -350,8 +378,15 @@ export function mountMs20(container: HTMLElement): MountedSynth {
       audio.setParam('kbdWheel', norm);
     },
     onSustain: (down) => noteRouter.setSustain(down),
+    onTempo: (norm) => {
+      noteRouter.setArpBpm(midiNormToBpm(norm, 40, 240));
+    },
+    onControlChange: (cc, value) => {
+      midiPager.handleControlChange(cc, value);
+    },
     onStatusChange: (status) => {
       keyboard.setMidiStatus(status.label, status.connected);
+      midiPageHighlighter.setMidiConnected(status.connected);
     },
   });
   void midi.init();
@@ -372,6 +407,7 @@ export function mountMs20(container: HTMLElement): MountedSynth {
     window.removeEventListener('beforeunload', handleBeforeUnload);
     unsubTelemetry();
     noteRouter.dispose();
+    midiPageHighlighter.dispose();
     midi.dispose();
     patchOverlay.destroy();
     keyboard.destroy();

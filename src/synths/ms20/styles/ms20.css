@@ -2435,3 +2435,157 @@
     border-color: CanvasText;
   }
 }
+
+/* ----------------------------------------------------------------------------
+ * Active MIDI Section Page Highlight (CC 22–28 + CC 104–107 navigation)
+ * Uses outline + box-shadow so patch jack coordinates never shift.
+ * Cyan accent contrasts unmistakably against MS-20 amber (black/khaki) and
+ * crimson (white) themes with >= 3:1 outline and >= 5.9:1 badge contrast.
+ * ---------------------------------------------------------------------------- */
+.ms20-root {
+  --ms20-midi-outline: #38bdf8;
+  --ms20-midi-outline-pulse: #bae6fd;
+  --ms20-midi-ring: rgb(56 189 248 / 0.28);
+  --ms20-midi-ring-mid: rgb(56 189 248 / 0.52);
+  --ms20-midi-ring-pulse: rgb(125 211 252 / 0.85);
+  --ms20-midi-glow: rgb(56 189 248 / 0.25);
+  --ms20-midi-glow-mid: rgb(56 189 248 / 0.5);
+  --ms20-midi-glow-pulse: rgb(56 189 248 / 0.88);
+  --ms20-midi-badge-bg: #0c4a6e;
+  --ms20-midi-badge-border: #7dd3fc;
+  --ms20-midi-badge-fg: #f0f9ff;
+  --ms20-midi-cc-bg: #0369a1;
+  --ms20-midi-cc-border: #bae6fd;
+  --ms20-midi-cc-fg: #ffffff;
+}
+
+.ms20-root[data-ms20-theme='khaki'] {
+  --ms20-midi-outline: #7dd3fc;
+  --ms20-midi-outline-pulse: #e0f2fe;
+}
+
+.ms20-root[data-ms20-theme='white'] {
+  --ms20-midi-outline: #0369a1;
+  --ms20-midi-outline-pulse: #0284c7;
+  --ms20-midi-ring: rgb(3 105 161 / 0.26);
+  --ms20-midi-ring-mid: rgb(3 105 161 / 0.48);
+  --ms20-midi-ring-pulse: rgb(2 132 199 / 0.72);
+  --ms20-midi-glow: rgb(2 132 199 / 0.22);
+  --ms20-midi-glow-mid: rgb(2 132 199 / 0.4);
+  --ms20-midi-glow-pulse: rgb(2 132 199 / 0.62);
+}
+
+@keyframes ms20-midi-page-breathe {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2px var(--ms20-midi-ring),
+      0 0 12px var(--ms20-midi-glow);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px var(--ms20-midi-ring-mid),
+      0 0 22px var(--ms20-midi-glow-mid);
+  }
+}
+
+@keyframes ms20-midi-page-flash {
+  0% {
+    box-shadow:
+      0 0 0 4px var(--ms20-midi-ring-pulse),
+      0 0 28px var(--ms20-midi-glow-pulse);
+  }
+  100% {
+    box-shadow:
+      0 0 0 2px var(--ms20-midi-ring),
+      0 0 14px var(--ms20-midi-glow);
+  }
+}
+
+.ms20-root .ms20-panel [data-midi-page-active='true'] {
+  position: relative;
+  z-index: 4;
+  border-radius: 5px;
+  outline: 2px solid var(--ms20-midi-outline);
+  outline-offset: 2px;
+  animation: ms20-midi-page-breathe 2.4s ease-in-out infinite;
+}
+
+.ms20-root .ms20-panel [data-midi-page-active='true'][data-midi-page-pulse='true'] {
+  outline-color: var(--ms20-midi-outline-pulse);
+  animation: ms20-midi-page-flash 420ms ease-out 1, ms20-midi-page-breathe 2.4s ease-in-out 420ms infinite;
+}
+
+.ms20-root .ms20-panel [data-midi-page-active='true']::before {
+  content: attr(data-midi-page-badge);
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 4px;
+  transform: translateY(-60%);
+  z-index: 7;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--ms20-midi-badge-bg);
+  border: 1px solid var(--ms20-midi-badge-border);
+  color: var(--ms20-midi-badge-fg);
+  font-family: var(--ms20-font-mono);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.55);
+}
+
+.ms20-root .ms20-panel [data-midi-page-active='true'][data-midi-page-row='0']::before {
+  inset-block-start: auto;
+  inset-block-end: 0;
+  transform: translateY(55%);
+}
+
+.ms20-root .ms20-panel [data-midi-cc] {
+  position: relative;
+}
+
+.ms20-root .ms20-panel [data-midi-cc]::after {
+  content: attr(data-midi-cc);
+  position: absolute;
+  inset-block-start: -4px;
+  inset-inline-end: -2px;
+  z-index: 6;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: var(--ms20-midi-cc-bg);
+  border: 1px solid var(--ms20-midi-cc-border);
+  color: var(--ms20-midi-cc-fg);
+  font-family: var(--ms20-font-mono);
+  font-size: 0.48rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  pointer-events: none;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms20-root .ms20-panel [data-midi-page-active='true'],
+  .ms20-root .ms20-panel [data-midi-page-active='true'][data-midi-page-pulse='true'] {
+    animation: none;
+    box-shadow: 0 0 0 2px var(--ms20-midi-ring);
+  }
+}
+
+@media (forced-colors: active) {
+  .ms20-root .ms20-panel [data-midi-page-active='true'] {
+    outline: 2px solid Highlight;
+    box-shadow: none;
+  }
+
+  .ms20-root .ms20-panel [data-midi-page-active='true']::before,
+  .ms20-root .ms20-panel [data-midi-cc]::after {
+    forced-color-adjust: none;
+    background: Highlight;
+    border-color: HighlightText;
+    color: HighlightText;
+  }
+}

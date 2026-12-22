@@ -30,6 +30,7 @@ export interface Arp2600mPanelHandle {
   readonly patchLayerHost: HTMLElement;
   readonly controls: Map<Arp2600mParamId, M2600ControlHandle>;
   readonly jacks: Map<Arp2600mJackId, HTMLButtonElement>;
+  readonly midiPages: Map<string, HTMLElement>;
   updateTelemetry(t: Arp2600mTelemetryFrame): void;
   setParamUI(id: Arp2600mParamId, value: number): void;
   setAllParamsUI(state: Arp2600mParamState): void;
@@ -535,19 +536,23 @@ export function buildArp2600mPanel(callbacks: Arp2600mPanelCallbacks): Arp2600mP
   );
 
   const vcfFaders = el('div', 'm2600-faders-row');
-  const vcfDivider = el('span', 'm2600-vdivider');
-  vcfDivider.setAttribute('aria-hidden', 'true');
-  vcfFaders.append(
+  const vcfAudioGroup = el('div', 'm2600-faders-group m2600-faders-group--audio');
+  vcfAudioGroup.append(
     slider('vcfInRing'),
     slider('vcfInVco1'),
     slider('vcfInVco2'),
     slider('vcfInVco3'),
     slider('vcfInNoise'),
-    vcfDivider,
+  );
+  const vcfDivider = el('span', 'm2600-vdivider');
+  vcfDivider.setAttribute('aria-hidden', 'true');
+  const vcfCtrlGroup = el('div', 'm2600-faders-group m2600-faders-group--ctrl');
+  vcfCtrlGroup.append(
     slider('vcfCvKbd'),
     slider('vcfCvAdsr'),
     slider('vcfCvVco2'),
   );
+  vcfFaders.append(vcfAudioGroup, vcfDivider, vcfCtrlGroup);
   const vcfJacksBottom = el('div', 'm2600-jacks-bottom');
   vcfJacksBottom.append(
     jack('vcf_in_ring'),
@@ -905,11 +910,41 @@ export function buildArp2600mPanel(callbacks: Arp2600mPanelCallbacks): Arp2600mP
     meterRFill.dataset.clip = pR >= 0.96 ? 'true' : 'false';
   };
 
+  const midiPages = new Map<string, HTMLElement>([
+    // Row 0
+    ['preamp', preampTop],
+    ['vco1', vco1HSliders],
+    ['vco2', vco2HSliders],
+    ['vco3', vco3HSliders],
+    ['vcf', vcfTop],
+    ['adsr', adsrFaders],
+    ['vca', vcaHSliders],
+    ['pan', outPan],
+    // Row 1
+    ['envfol', envFolSub],
+    ['ring', ringSub],
+    ['vco1_fm', vco1Faders],
+    ['vco2_fm', vco2Faders],
+    ['vco3_fm', vco3Faders],
+    ['vcf_audio', vcfAudioGroup],
+    ['vcf_ctrl', vcfCtrlGroup],
+    ['ar', arRow],
+    ['vca_cv', vcaFaders],
+    ['mix_rev', mixRev],
+    // Row 2
+    ['left_spk', lowLeft],
+    ['noise', lowNoise],
+    ['vp', lowVp],
+    ['sh', lowSh],
+    ['right_spk', lowRight],
+  ]);
+
   return {
     root,
     patchLayerHost: root,
     controls,
     jacks,
+    midiPages,
     updateTelemetry,
     setParamUI,
     setAllParamsUI,

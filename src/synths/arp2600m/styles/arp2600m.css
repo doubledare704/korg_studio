@@ -846,6 +846,23 @@
   min-inline-size: 0;
 }
 
+.arp2600m-root .m2600-faders-group {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  justify-content: space-evenly;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.arp2600m-root .m2600-faders-group--audio {
+  flex: 5 1 auto;
+}
+
+.arp2600m-root .m2600-faders-group--ctrl {
+  flex: 3 1 auto;
+}
+
 .arp2600m-root .m2600-switch-col {
   display: flex;
   flex-direction: column;
@@ -3012,5 +3029,113 @@
   .arp2600m-root :focus-visible {
     outline: 2px solid Highlight;
     outline-offset: 2px;
+  }
+
+  .arp2600m-root .m2600-panel [data-midi-page-active='true'] {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+ * Active MIDI Section Page Highlight (CC 22–28 + CC 104–107 navigation)
+ * Uses outline + box-shadow so patch jack coordinates never shift.
+ * ---------------------------------------------------------------------------- */
+@keyframes m2600-midi-page-breathe {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2px rgb(96 165 250 / 0.28),
+      0 0 12px rgb(96 165 250 / 0.26);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px rgb(96 165 250 / 0.56),
+      0 0 22px rgb(96 165 250 / 0.52);
+  }
+}
+
+@keyframes m2600-midi-page-flash {
+  0% {
+    box-shadow:
+      0 0 0 4px rgb(191 219 254 / 0.88),
+      0 0 28px rgb(59 130 246 / 0.9);
+  }
+  100% {
+    box-shadow:
+      0 0 0 2px rgb(96 165 250 / 0.34),
+      0 0 14px rgb(96 165 250 / 0.3);
+  }
+}
+
+.arp2600m-root .m2600-panel [data-midi-page-active='true'] {
+  position: relative;
+  z-index: 4;
+  border-radius: 5px;
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+  animation: m2600-midi-page-breathe 2.4s ease-in-out infinite;
+}
+
+.arp2600m-root .m2600-panel [data-midi-page-active='true'][data-midi-page-pulse='true'] {
+  outline-color: #dbeafe;
+  animation: m2600-midi-page-flash 420ms ease-out 1, m2600-midi-page-breathe 2.4s ease-in-out 420ms infinite;
+}
+
+.arp2600m-root .m2600-panel [data-midi-page-active='true']::before {
+  content: attr(data-midi-page-badge);
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 4px;
+  transform: translateY(-60%);
+  z-index: 7;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: #1e3a8a;
+  border: 1px solid #93c5fd;
+  color: #eff6ff;
+  font-family: var(--m2600-font-mono);
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.55);
+}
+
+.arp2600m-root .m2600-panel [data-midi-page-active='true'][data-midi-page-row='0']::before {
+  inset-block-start: auto;
+  inset-block-end: 0;
+  transform: translateY(55%);
+}
+
+.arp2600m-root .m2600-panel [data-midi-cc] {
+  position: relative;
+}
+
+.arp2600m-root .m2600-panel [data-midi-cc]::after {
+  content: attr(data-midi-cc);
+  position: absolute;
+  inset-block-start: -4px;
+  inset-inline-end: -2px;
+  z-index: 6;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: #2563eb;
+  border: 1px solid #bfdbfe;
+  color: #ffffff;
+  font-family: var(--m2600-font-mono);
+  font-size: 0.46rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  pointer-events: none;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arp2600m-root .m2600-panel [data-midi-page-active='true'],
+  .arp2600m-root .m2600-panel [data-midi-page-active='true'][data-midi-page-pulse='true'] {
+    animation: none;
+    box-shadow: 0 0 0 2px rgb(96 165 250 / 0.44);
   }
 }

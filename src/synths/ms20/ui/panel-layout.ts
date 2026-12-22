@@ -30,6 +30,7 @@ export interface Ms20PanelBuildResult {
   readonly patchLayerHost: HTMLElement;
   readonly controls: Map<Ms20ParamId, Ms20ControlHandle>;
   readonly jacks: Map<Ms20JackId, HTMLButtonElement>;
+  readonly midiPages: Map<string, HTMLElement>;
   updateTelemetry: (frame: Ms20TelemetryFrame) => void;
   setParamUI: (id: Ms20ParamId, value: number) => void;
   setAllParamsUI: (state: Ms20ParamState) => void;
@@ -370,11 +371,30 @@ export function buildMs20Panel(callbacks: Ms20PanelCallbacks): Ms20PanelBuildRes
   panel.append(left, right);
   chassis.appendChild(panel);
 
+  const midiPages = new Map<string, HTMLElement>([
+    // Row 0
+    ['master', master.section],
+    ['vco1', vco1.section],
+    ['vco2', vco2.section],
+    ['mixer', mixer.section],
+    // Row 1
+    ['fm', fm.section],
+    ['hpf', hpf.section],
+    ['lpf', lpf.section],
+    // Row 2
+    ['mg', mg.section],
+    ['eg1', eg1.section],
+    ['eg2', eg2.section],
+    // Row 3
+    ['esp', esp.section],
+  ]);
+
   return {
     root: chassis,
     patchLayerHost: chassis,
     controls,
     jacks,
+    midiPages,
     updateTelemetry: (frame: Ms20TelemetryFrame) => {
       mgLed.setLit(frame.mgOn);
       eg1Led.setLevel(frame.eg1Level);

@@ -617,6 +617,7 @@ export class Arp2600mKeyboardUI {
     this.bpmInput.style.setProperty('--attr-min', '40');
     this.bpmInput.style.setProperty('--attr-max', '240');
     this.bpmInput.style.setProperty('--control-value', String(clamped));
+    this.bpmInput.setAttribute('aria-valuetext', `${clamped} BPM`);
     this.bpmReadout.textContent = String(clamped);
     this.arpLatchActive = latched;
     this.latchBtn.setAttribute('aria-pressed', String(latched));

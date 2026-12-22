@@ -6,9 +6,11 @@ import { mountMs20 } from './apps/ms20-app.ts';
 import { mountModwave } from './apps/modwave-app.ts';
 import { mountOpsix } from './apps/opsix-app.ts';
 import { mountWavestate } from './apps/wavestate-app.ts';
+import { StudioMidiMonitor } from './ui/midi-monitor.ts';
 import type { MountedSynth } from './apps/types.ts';
 
 type SynthId = 'arp2600' | 'arp2600m' | 'ms20' | 'modwave' | 'opsix' | 'wavestate';
+type RouteId = SynthId | 'midi' | null;
 
 interface SynthDefinition {
   readonly id: SynthId;
@@ -21,6 +23,7 @@ interface SynthDefinition {
 }
 
 const HOME_TITLE = 'Korg Studio — Analog & Digital Synthesizers';
+const MIDI_TITLE = 'MIDI Signal Monitor — Korg Studio';
 
 const SYNTHS: readonly SynthDefinition[] = [
   {
@@ -79,12 +82,14 @@ const SYNTHS: readonly SynthDefinition[] = [
   },
 ];
 
-function resolveRouteFromLocation(): SynthId | null {
+function resolveRouteFromLocation(): RouteId {
   const hashClean = window.location.hash.replace(/^#\/?/, '').replace(/\/+$/, '');
+  if (hashClean === 'midi') return 'midi';
   if (hashClean && SYNTHS.some((s) => s.id === hashClean)) {
     return hashClean as SynthId;
   }
   const pathClean = window.location.pathname.replace(/^\/+/, '').replace(/\/+$/, '');
+  if (!window.location.hash && pathClean === 'midi') return 'midi';
   if (!window.location.hash && pathClean && SYNTHS.some((s) => s.id === pathClean)) {
     return pathClean as SynthId;
   }
@@ -168,6 +173,40 @@ function renderHomePage(container: HTMLElement): void {
     nav.appendChild(link);
   }
 
+  const midiTool = document.createElement('a');
+  midiTool.className = 'studio-synth-btn studio-synth-btn--utility';
+  midiTool.href = '#/midi';
+  midiTool.style.setProperty('--synth-accent', '#34d399');
+
+  const midiLed = document.createElement('span');
+  midiLed.className = 'studio-synth-btn__led';
+  midiLed.setAttribute('aria-hidden', 'true');
+
+  const midiBody = document.createElement('span');
+  midiBody.className = 'studio-synth-btn__body';
+  const midiTop = document.createElement('span');
+  midiTop.className = 'studio-synth-btn__top';
+  const midiName = document.createElement('span');
+  midiName.className = 'studio-synth-btn__name';
+  midiName.textContent = 'MIDI Signal Monitor';
+  const midiTag = document.createElement('span');
+  midiTag.className = 'studio-synth-btn__tag';
+  midiTag.textContent = 'LOGGER';
+  midiTop.append(midiName, midiTag);
+  const midiSub = document.createElement('span');
+  midiSub.className = 'studio-synth-btn__sub';
+  midiSub.textContent =
+    'Inspect Launchkey Mini & controller MIDI codes live, label knobs/pads, and copy the map';
+  midiBody.append(midiTop, midiSub);
+
+  const midiArrow = document.createElement('span');
+  midiArrow.className = 'studio-synth-btn__arrow';
+  midiArrow.setAttribute('aria-hidden', 'true');
+  midiArrow.textContent = '→';
+
+  midiTool.append(midiLed, midiBody, midiArrow);
+  nav.appendChild(midiTool);
+
   panel.append(stripe, header, nav);
   main.appendChild(panel);
   container.appendChild(main);
@@ -177,11 +216,17 @@ function bootstrapStudio(): void {
   const appRoot = document.getElementById('app');
   if (!appRoot) return;
 
+  const frame = document.createElement('div');
+  frame.className = 'studio-frame';
+
+  const midiMonitor = new StudioMidiMonitor();
+
   const host = document.createElement('div');
   host.className = 'studio-host';
-  appRoot.appendChild(host);
+  frame.append(midiMonitor.bar, host, midiMonitor.getDrawerElement());
+  appRoot.appendChild(frame);
 
-  let activeId: SynthId | null = null;
+  let activeId: RouteId = null;
   let mounted: MountedSynth | null = null;
 
   const disposeCurrent = (): void => {
@@ -195,6 +240,7 @@ function bootstrapStudio(): void {
 
   const renderRoute = (): void => {
     const nextId = resolveRouteFromLocation();
+    midiMonitor.setRoute(nextId);
 
     if (nextId === null) {
       disposeCurrent();
@@ -205,6 +251,15 @@ function bootstrapStudio(): void {
     }
 
     if (activeId === nextId && mounted) return;
+
+    if (nextId === 'midi') {
+      disposeCurrent();
+      activeId = 'midi';
+      document.title = MIDI_TITLE;
+      document.documentElement.dataset.synth = 'midi';
+      mounted = midiMonitor.mountFullPage(host);
+      return;
+    }
 
     const def = SYNTHS.find((s) => s.id === nextId);
     if (!def) return;

@@ -3,9 +3,12 @@ import { DIGITAL_FILTER_NAMES } from '../../../dsp/digital/multimode-filter.ts';
 import { LFO_SHAPE_NAMES } from '../../../dsp/digital/lfo.ts';
 import { MOD_FX_NAMES } from '../../../dsp/digital/stereo-fx.ts';
 import { Arpeggiator } from '../../../audio/arpeggiator.ts';
-import { MidiController } from '../../../audio/midi.ts';
+import { MidiController, midiNormToBpm } from '../../../audio/midi.ts';
+import { MidiSectionPager, mapMidiNormToSpec } from '../../../audio/midi-pager.ts';
+import { createMidiPageHighlighter } from '../../../apps/shared/midi-page-ui.ts';
 import type { ArpMode } from '../../../shared/messages.ts';
 import { AudioEngine } from '../audio/audio-engine.ts';
+import { WAVESTATE_MIDI_PAGES } from '../shared/midi-pages.ts';
 import { PRESETS, type Preset } from '../presets/factory-presets.ts';
 import {
   deleteUserPreset,
@@ -405,7 +408,11 @@ export function mountPanel(container: HTMLElement): { dispose(): void } {
   paramKnobs.set('vectorEnvDepth', vecDepthKnob);
   vecKnobsRow.append(vecRateKnob.element, vecDepthKnob.element);
 
-  const vecXyReadout = makeEl('div', 'ws-vector-xy', 'X: 0% · Y: 0%');
+  const vecXyReadout = makeEl('div', 'ws-vector-xy');
+  const vecXReadout = makeEl('span', 'ws-vector-xy__axis', 'X: 0%');
+  const vecXySep = makeEl('span', undefined, ' · ');
+  const vecYReadout = makeEl('span', 'ws-vector-xy__axis', 'Y: 0%');
+  vecXyReadout.append(vecXReadout, vecXySep, vecYReadout);
   const vecCenterBtn = makeEl('button', 'ws-btn', 'CENTER XY');
   vecCenterBtn.type = 'button';
   vecControls.append(curveSeg, envModeSeg, vecKnobsRow, vecXyReadout, vecCenterBtn);
@@ -1535,7 +1542,8 @@ export function mountPanel(container: HTMLElement): { dispose(): void } {
     vecEnvDot.style.left = `${(effX * 100).toFixed(1)}%`;
     vecEnvDot.style.top = `${(effY * 100).toFixed(1)}%`;
     vecEnvDot.hidden = state.vectorEnvDepth < 0.01 && state.lfo2Depth < 0.01;
-    vecXyReadout.textContent = `X: ${Math.round((state.vectorX - 0.5) * 200)}% · Y: ${Math.round((state.vectorY - 0.5) * 200)}%`;
+    vecXReadout.textContent = `X: ${Math.round((state.vectorX - 0.5) * 200)}%`;
+    vecYReadout.textContent = `Y: ${Math.round((state.vectorY - 0.5) * 200)}%`;
 
     const weights = computeVectorWeights(effX, effY, state.vectorCurve);
     const letters = ['A', 'B', 'C', 'D'] as const;
@@ -1653,6 +1661,44 @@ export function mountPanel(container: HTMLElement): { dispose(): void } {
   // --------------------------------------------------------------------------
   // MIDI & QWERTY Keyboard Handlers
   // --------------------------------------------------------------------------
+  const midiPageHighlighter = createMidiPageHighlighter<ParamId>({
+    pageElements: new Map<string, HTMLElement>([
+      ['vector', vecPlate],
+      ['mod_seq', modKnobsPlate],
+      ['mod_tone_fx', modKnobsPlate],
+      ['filter', filterPlate],
+      ['amp_eg', ampPlate],
+      ['filter_eg', fegPlate],
+      ['lfo1', lfo1Box],
+      ['lfo2', lfo2Box],
+      ['fx_mod_dly', fxPlate],
+      ['fx_space_master', fxPlate],
+    ]),
+    getControlElement: (id) => {
+      if (id === 'vectorX') return vecXReadout;
+      if (id === 'vectorY') return vecYReadout;
+      return paramKnobs.get(id)?.element;
+    },
+  });
+
+  const midiPager = new MidiSectionPager<ParamId>({
+    pages: WAVESTATE_MIDI_PAGES,
+    initialPageId: 'vector',
+    onParamCc: (param, norm) => {
+      const value = mapMidiNormToSpec(norm, PARAM_BY_ID[param]);
+      setParamValue(param, value);
+      paramKnobs.get(param)?.setValue(value);
+    },
+    onPageChange: (snap) => {
+      midiPageHighlighter.applyPage(snap, true);
+      setStatus(`MIDI page: ${snap.badgeText}`);
+    },
+    onActivity: (snap) => {
+      midiPageHighlighter.pulse(snap);
+    },
+  });
+  midiPageHighlighter.applyPage(midiPager.getSnapshot(), false);
+
   const midi = new MidiController({
     onNoteOn: (note, vel) => triggerNoteOn(note, vel),
     onNoteOff: (note) => triggerNoteOff(note),
@@ -1667,9 +1713,18 @@ export function mountPanel(container: HTMLElement): { dispose(): void } {
     onSustain: (down) => {
       engine.setSustain(down);
     },
+    onTempo: (norm) => {
+      const bpm = midiNormToBpm(norm, 40, 300);
+      bpmInput.value = String(bpm);
+      arp.setBpm(bpm);
+    },
+    onControlChange: (cc, value) => {
+      midiPager.handleControlChange(cc, value);
+    },
     onStatusChange: (st) => {
       midiLed.dataset.connected = String(st.connected);
       midiText.textContent = st.label;
+      midiPageHighlighter.setMidiConnected(st.connected);
     },
   });
   void midi.init();
@@ -1716,6 +1771,7 @@ export function mountPanel(container: HTMLElement): { dispose(): void } {
       unsubTelem();
       for (const fn of cleanups) fn();
       arp.dispose();
+      midiPageHighlighter.dispose();
       midi.dispose();
       engine.dispose();
       root.remove();

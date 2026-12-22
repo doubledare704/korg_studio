@@ -1521,3 +1521,133 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+/* ----------------------------------------------------------------------------
+ * Active MIDI Section Page Highlight (CC 22–28 + CC 104–107 navigation)
+ * Uses outline + box-shadow so panel geometry never shifts.
+ * ---------------------------------------------------------------------------- */
+@keyframes ws-midi-page-breathe {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2px rgb(167 139 250 / 0.28),
+      0 0 12px rgb(167 139 250 / 0.25);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px rgb(167 139 250 / 0.52),
+      0 0 22px rgb(167 139 250 / 0.5);
+  }
+}
+
+@keyframes ws-midi-page-flash {
+  0% {
+    box-shadow:
+      0 0 0 4px rgb(221 214 254 / 0.85),
+      0 0 28px rgb(167 139 250 / 0.88);
+  }
+  100% {
+    box-shadow:
+      0 0 0 2px rgb(167 139 250 / 0.34),
+      0 0 14px rgb(167 139 250 / 0.3);
+  }
+}
+
+.wavestate-root [data-midi-page-active='true'] {
+  position: relative;
+  z-index: 4;
+  border-radius: 6px;
+  outline: 2px solid #a78bfa;
+  outline-offset: 2px;
+  animation: ws-midi-page-breathe 2.4s ease-in-out infinite;
+}
+
+.wavestate-root [data-midi-page-active='true'][data-midi-page-pulse='true'] {
+  outline-color: #ddd6fe;
+  animation: ws-midi-page-flash 420ms ease-out 1, ws-midi-page-breathe 2.4s ease-in-out 420ms infinite;
+}
+
+.wavestate-root [data-midi-page-active='true']::before {
+  content: attr(data-midi-page-badge);
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 6px;
+  transform: translateY(-60%);
+  z-index: 7;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: #3b1f6e;
+  border: 1px solid #c4b5fd;
+  color: #f5f3ff;
+  font-family: var(--ws-font-mono);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.55);
+}
+
+.wavestate-root [data-midi-page-active='true'][data-midi-page-row='0']::before {
+  inset-block-start: auto;
+  inset-block-end: 0;
+  transform: translateY(55%);
+}
+
+.wavestate-root [data-midi-cc] {
+  position: relative;
+}
+
+.wavestate-root [data-midi-cc]::after {
+  content: attr(data-midi-cc);
+  position: absolute;
+  inset-block-start: -4px;
+  inset-inline-end: -2px;
+  z-index: 6;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: #6d28d9;
+  border: 1px solid #ddd6fe;
+  color: #ffffff;
+  font-family: var(--ws-font-mono);
+  font-size: 0.48rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  pointer-events: none;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.6);
+}
+
+.wavestate-root .ws-vector-xy__axis {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.wavestate-root .ws-vector-xy__axis[data-midi-cc]::after {
+  position: static;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+@media (forced-colors: active) {
+  .wavestate-root [data-midi-page-active='true'] {
+    outline: 2px solid Highlight;
+  }
+
+  .wavestate-root [data-midi-page-active='true']::before,
+  .wavestate-root [data-midi-cc]::after {
+    background: Canvas;
+    border-color: Highlight;
+    color: CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wavestate-root [data-midi-page-active='true'],
+  .wavestate-root [data-midi-page-active='true'][data-midi-page-pulse='true'] {
+    animation: none;
+    box-shadow: 0 0 0 2px rgb(167 139 250 / 0.42);
+  }
+}

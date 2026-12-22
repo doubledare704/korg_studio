@@ -198,6 +198,11 @@
   transform: translateX(3px);
 }
 
+.studio-synth-btn--utility {
+  margin-block-start: 6px;
+  border-style: dashed;
+}
+
 @media (max-width: 560px) {
   .studio-home__header {
     padding: 22px 20px 16px;

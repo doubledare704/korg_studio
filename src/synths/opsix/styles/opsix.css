@@ -1347,3 +1347,112 @@
     transition: none !important;
   }
 }
+
+/* ----------------------------------------------------------------------------
+ * Active MIDI Section Page Highlight (CC 22–28 + CC 104–107 navigation)
+ * Uses outline + box-shadow so layout coordinates never shift.
+ * ---------------------------------------------------------------------------- */
+@keyframes opsix-midi-page-breathe {
+  0%, 100% {
+    box-shadow:
+      0 0 0 2px rgb(245 158 11 / 0.28),
+      0 0 12px rgb(245 158 11 / 0.24);
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px rgb(245 158 11 / 0.52),
+      0 0 22px rgb(245 158 11 / 0.48);
+  }
+}
+
+@keyframes opsix-midi-page-flash {
+  0% {
+    box-shadow:
+      0 0 0 4px rgb(252 211 77 / 0.85),
+      0 0 28px rgb(245 158 11 / 0.88);
+  }
+  100% {
+    box-shadow:
+      0 0 0 2px rgb(245 158 11 / 0.34),
+      0 0 14px rgb(245 158 11 / 0.3);
+  }
+}
+
+.opsix-root [data-midi-page-active='true'] {
+  position: relative;
+  z-index: 4;
+  outline: 2px solid #f59e0b;
+  outline-offset: 2px;
+  animation: opsix-midi-page-breathe 2.4s ease-in-out infinite;
+}
+
+.opsix-root [data-midi-page-active='true'][data-midi-page-pulse='true'] {
+  outline-color: #fde68a;
+  animation: opsix-midi-page-flash 420ms ease-out 1, opsix-midi-page-breathe 2.4s ease-in-out 420ms infinite;
+}
+
+.opsix-root [data-midi-page-active='true']::before {
+  content: attr(data-midi-page-badge);
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 8px;
+  transform: translateY(-60%);
+  z-index: 7;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: #78350f;
+  border: 1px solid #fcd34d;
+  color: #fffbeb;
+  font-family: var(--opsix-font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.6);
+}
+
+.opsix-root [data-midi-page-active='true'][data-midi-page-row='0']::before {
+  inset-block-start: auto;
+  inset-block-end: 0;
+  transform: translateY(55%);
+}
+
+.opsix-root [data-midi-cc] {
+  position: relative;
+}
+
+.opsix-root [data-midi-cc]::after {
+  content: attr(data-midi-cc);
+  position: absolute;
+  inset-block-start: -4px;
+  inset-inline-end: -2px;
+  z-index: 6;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: #92400e;
+  border: 1px solid #fde68a;
+  color: #ffffff;
+  font-family: var(--opsix-font-mono);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  pointer-events: none;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.6);
+}
+
+@media (forced-colors: active) {
+  .opsix-root [data-midi-page-active='true'] {
+    outline: 2px solid Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opsix-root [data-midi-page-active='true'],
+  .opsix-root [data-midi-page-active='true'][data-midi-page-pulse='true'] {
+    animation: none;
+    box-shadow: 0 0 0 2px rgb(245 158 11 / 0.42);
+  }
+}

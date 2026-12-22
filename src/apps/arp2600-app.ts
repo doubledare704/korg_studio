@@ -3,7 +3,9 @@ import '../styles/controls.css';
 import '../styles/layout.css';
 
 import { Arp2600AudioEngine } from '../audio/audio-engine.ts';
-import { MidiController } from '../audio/midi.ts';
+import { MidiController, midiNormToBpm } from '../audio/midi.ts';
+import { MidiSectionPager, mapMidiNormToSpec } from '../audio/midi-pager.ts';
+import { ARP2600_MIDI_PAGES } from '../shared/midi-pages.ts';
 import { FACTORY_PRESETS, type ArpPreset } from '../presets/factory-presets.ts';
 import {
   deleteUserPatch,
@@ -12,7 +14,12 @@ import {
   saveUserPatch,
   serializePatch,
 } from '../presets/storage.ts';
-import { createDefaultParams, type ParamId, type ParamState } from '../shared/params.ts';
+import {
+  PARAM_BY_ID,
+  createDefaultParams,
+  type ParamId,
+  type ParamState,
+} from '../shared/params.ts';
 import { CABLE_COLORS, type PatchCable } from '../shared/patch-spec.ts';
 import { createDocsDialog } from '../ui/docs-dialog.ts';
 import { KeyboardUI } from '../ui/keyboard-ui.ts';
@@ -20,6 +27,7 @@ import { buildSynthPanel } from '../ui/panel-layout.ts';
 import { PatchOverlay } from '../ui/patch-overlay.ts';
 import { ScopeCanvas } from '../ui/scope-canvas.ts';
 import { createCableSwatches } from './shared/cable-swatches.ts';
+import { createMidiPageHighlighter } from './shared/midi-page-ui.ts';
 import { createNoteRouter } from './shared/note-router.ts';
 import { createPresetController } from './shared/preset-controller.ts';
 import { createAnnouncer, createThemeStore, el } from './shared/studio-utils.ts';
@@ -336,7 +344,31 @@ export function mountArp2600(container: HTMLElement): MountedSynth {
     scope.updatePeaks(frame.peakL, frame.peakR);
   });
 
-  // --- Web MIDI Integration ---
+  // --- Web MIDI Integration (Notes, Wheels, Sustain, Tempo CC 21, Paged Knobs CC 22–28 & Arrows CC 104–107) ---
+  const midiPageHighlighter = createMidiPageHighlighter<ParamId>({
+    pageElements: panel.midiPages,
+    getControlElement: (id) => panel.controls.get(id)?.element,
+  });
+
+  const midiPager = new MidiSectionPager<ParamId>({
+    pages: ARP2600_MIDI_PAGES,
+    initialPageId: 'preamp',
+    onParamCc: (param, norm) => {
+      const value = mapMidiNormToSpec(norm, PARAM_BY_ID[param]);
+      currentParams[param] = value;
+      panel.setParamUI(param, value);
+      audio.setParam(param, value);
+    },
+    onPageChange: (snap) => {
+      midiPageHighlighter.applyPage(snap, true);
+      announcer.announce(`MIDI page: ${snap.badgeText}`);
+    },
+    onActivity: (snap) => {
+      midiPageHighlighter.pulse(snap);
+    },
+  });
+  midiPageHighlighter.applyPage(midiPager.getSnapshot(), false);
+
   const midi = new MidiController({
     onNoteOn: (midiNote, vel) => noteRouter.noteOn(midiNote, vel),
     onNoteOff: (midiNote) => noteRouter.noteOff(midiNote),
@@ -351,8 +383,15 @@ export function mountArp2600(container: HTMLElement): MountedSynth {
       audio.setParam('kbdLfoDepth', norm);
     },
     onSustain: (down) => noteRouter.setSustain(down),
+    onTempo: (norm) => {
+      noteRouter.setArpBpm(midiNormToBpm(norm, 40, 240));
+    },
+    onControlChange: (cc, value) => {
+      midiPager.handleControlChange(cc, value);
+    },
     onStatusChange: (status) => {
       keyboard.setMidiStatus(status.label, status.connected);
+      midiPageHighlighter.setMidiConnected(status.connected);
     },
   });
   void midi.init();
@@ -373,6 +412,7 @@ export function mountArp2600(container: HTMLElement): MountedSynth {
     window.removeEventListener('beforeunload', handleBeforeUnload);
     unsubTelemetry();
     noteRouter.dispose();
+    midiPageHighlighter.dispose();
     midi.dispose();
     patchOverlay.destroy();
     keyboard.destroy();

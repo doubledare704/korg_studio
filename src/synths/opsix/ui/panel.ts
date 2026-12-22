@@ -1,5 +1,7 @@
 import { Arpeggiator } from '../../../audio/arpeggiator.ts';
-import { MidiController } from '../../../audio/midi.ts';
+import { MidiController, midiNormToBpm } from '../../../audio/midi.ts';
+import { MidiSectionPager, mapMidiNormToSpec } from '../../../audio/midi-pager.ts';
+import { createMidiPageHighlighter } from '../../../apps/shared/midi-page-ui.ts';
 import { LFO_SHAPE_NAMES } from '../../../dsp/digital/lfo.ts';
 import { DIGITAL_FILTER_NAMES } from '../../../dsp/digital/multimode-filter.ts';
 import { MOD_FX_NAMES } from '../../../dsp/digital/stereo-fx.ts';
@@ -37,6 +39,7 @@ import {
   type ParamId,
   type ParamState,
 } from '../shared/params.ts';
+import { OPSIX_MIDI_PAGES } from '../shared/midi-pages.ts';
 import {
   expToNorm,
   fmtRatio,
@@ -366,6 +369,7 @@ interface MixerStripRefs {
   roleBadge: HTMLElement;
   modePill: HTMLButtonElement;
   ratioKnob: KnobHandle;
+  faderArea: HTMLElement;
   levelInput: HTMLInputElement;
   levelOutput: HTMLOutputElement;
   meterFill: HTMLElement;
@@ -735,6 +739,7 @@ export function mountPanel(container: HTMLElement): { dispose(): void } {
       roleBadge,
       modePill,
       ratioKnob,
+      faderArea,
       levelInput,
       levelOutput,
       meterFill,
@@ -2262,7 +2267,65 @@ export function mountPanel(container: HTMLElement): { dispose(): void } {
     engine.setModWheel(Number(modWheel.value));
   });
 
-  // MIDI controller integration
+  // MIDI controller integration (notes, wheels, sustain, tempo CC 21, paged knobs CC 22–28 & arrows CC 104–107)
+  const midiPageElements = new Map<string, HTMLElement>([
+    ['op_ratios', mixerPanel],
+    ['op_levels', mixerPanel],
+    ['filter', fltMod.section],
+    ['egs', envMod.section],
+    ['lfos', lfoMod.section],
+    ['amp_eg', outMod.section],
+    ['output', outMod.section],
+    ['fx_drive_mod', fxMod.section],
+    ['fx_dly_rev', fxMod.section],
+  ]);
+
+  const midiPageHighlighter = createMidiPageHighlighter<ParamId>({
+    pageElements: midiPageElements,
+    getControlElement: (id) => {
+      const ratioIdx = OP_RATIO_IDS.indexOf(id);
+      if (ratioIdx >= 0) return mixerStrips[ratioIdx]?.ratioKnob.element;
+      const levelIdx = OP_LEVEL_IDS.indexOf(id);
+      if (levelIdx >= 0) return mixerStrips[levelIdx]?.faderArea;
+      return globalKnobs.get(id)?.element;
+    },
+  });
+
+  const midiPager = new MidiSectionPager<ParamId>({
+    pages: OPSIX_MIDI_PAGES,
+    initialPageId: 'op_ratios',
+    onParamCc: (param, norm) => {
+      const ratioIdx = OP_RATIO_IDS.indexOf(param);
+      if (ratioIdx >= 0) {
+        if (operators[ratioIdx]!.fixedMode === 1) {
+          const hz = snapValue(normToExp(norm, 1, 4000), 1, 4000, 1);
+          updateOperator(ratioIdx, { fixedHz: hz });
+        } else {
+          const ratio = mapMidiNormToSpec(norm, PARAM_BY_ID[param]);
+          updateOperator(ratioIdx, { ratio });
+        }
+        return;
+      }
+      const levelIdx = OP_LEVEL_IDS.indexOf(param);
+      if (levelIdx >= 0) {
+        const level = mapMidiNormToSpec(norm, PARAM_BY_ID[param]);
+        updateOperator(levelIdx, { level });
+        return;
+      }
+      const value = mapMidiNormToSpec(norm, PARAM_BY_ID[param]);
+      setGlobalParam(param, value);
+      globalKnobs.get(param)?.setValue(params[param]);
+    },
+    onPageChange: (snap) => {
+      midiPageHighlighter.applyPage(snap, true);
+      statusText.textContent = `MIDI page: ${snap.badgeText}`;
+    },
+    onActivity: (snap) => {
+      midiPageHighlighter.pulse(snap);
+    },
+  });
+  midiPageHighlighter.applyPage(midiPager.getSnapshot(), false);
+
   const midi = new MidiController({
     onNoteOn: (note, vel) => pressNote(note, 'midi', vel),
     onNoteOff: (note) => releaseNote(note, 'midi'),
@@ -2284,9 +2347,18 @@ export function mountPanel(container: HTMLElement): { dispose(): void } {
         }
       }
     },
+    onTempo: (norm) => {
+      const bpm = midiNormToBpm(norm, 40, 300);
+      arpBpmInput.value = String(bpm);
+      arp.setBpm(bpm);
+    },
+    onControlChange: (cc, value) => {
+      midiPager.handleControlChange(cc, value);
+    },
     onStatusChange: (st) => {
       midiBadge.dataset.connected = String(st.connected);
       midiText.textContent = st.label;
+      midiPageHighlighter.setMidiConnected(st.connected);
       if (!st.connected) {
         midiSustain = false;
         deferredMidiNotes.clear();
@@ -2437,6 +2509,7 @@ export function mountPanel(container: HTMLElement): { dispose(): void } {
       cancelAnimationFrame(rafId);
       unsubTelemetry();
       arp.dispose();
+      midiPageHighlighter.dispose();
       midi.dispose();
       releaseAllNotes();
       window.removeEventListener('keydown', onKeyDown);
