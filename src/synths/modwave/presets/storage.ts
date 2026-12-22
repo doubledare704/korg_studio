@@ -2,12 +2,27 @@ import { clampParam, createDefaultParams, PARAM_SPECS, type ParamId, type ParamS
 import { createDefaultMotionLanes, MOTION_STEP_COUNT, type MotionLanes } from '../shared/messages.ts';
 import type { KaossSeed, Preset } from './factory-presets.ts';
 
-const STORAGE_KEY = 'modwave_user_patches_v1';
+export const STORAGE_KEY = 'modwave_user_patches_v1';
+
+export type ParsePatchResult =
+  | { readonly ok: true; readonly preset: Preset }
+  | { readonly ok: false; readonly error: string };
 
 export interface StoredPatchFile {
   readonly version: 1;
   readonly synth: 'modwave';
   readonly patches: Preset[];
+}
+
+function getSafeStorage(): Storage | null {
+  try {
+    if (typeof globalThis === 'undefined' || !('localStorage' in globalThis)) {
+      return null;
+    }
+    return globalThis.localStorage;
+  } catch {
+    return null;
+  }
 }
 
 function sanitizeLane(raw: unknown, fallback: number[], min: number, max: number): number[] {
@@ -73,9 +88,22 @@ export function validatePatch(raw: unknown): Preset | null {
   return { id, name, category, description, params, motionLanes, kaossInit };
 }
 
-export function loadUserPatches(): Preset[] {
+function persistUserPatches(patches: readonly Preset[]): void {
+  const storage = getSafeStorage();
+  if (!storage) return;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const payload: StoredPatchFile = { version: 1, synth: 'modwave', patches: [...patches] };
+    storage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  } catch {
+    // Ignore storage quota errors in restricted environments
+  }
+}
+
+export function loadUserPatches(): Preset[] {
+  const storage = getSafeStorage();
+  if (!storage) return [];
+  try {
+    const raw = storage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     const list = Array.isArray(parsed)
@@ -94,16 +122,24 @@ export function loadUserPatches(): Preset[] {
   }
 }
 
-export function saveUserPatches(patches: readonly Preset[]): void {
-  try {
-    const payload: StoredPatchFile = { version: 1, synth: 'modwave', patches: [...patches] };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-  } catch {
-    // Ignore storage quota errors in restricted environments
-  }
+export function saveUserPatch(patch: Preset): Preset[] {
+  const current = loadUserPatches();
+  const entry = validatePatch(patch) ?? patch;
+  const idx = current.findIndex((p) => p.id === entry.id);
+  const updated =
+    idx >= 0 ? [...current.slice(0, idx), entry, ...current.slice(idx + 1)] : [...current, entry];
+  persistUserPatches(updated);
+  return updated;
 }
 
-export function exportPatchJson(patch: Preset): string {
+export function deleteUserPatch(id: string): Preset[] {
+  const current = loadUserPatches();
+  const updated = current.filter((p) => p.id !== id);
+  persistUserPatches(updated);
+  return updated;
+}
+
+export function serializePatch(patch: Preset): string {
   return JSON.stringify(
     {
       version: 1,
@@ -115,15 +151,31 @@ export function exportPatchJson(patch: Preset): string {
   );
 }
 
-export function importPatchJson(text: string): Preset | null {
+export function parsePatchJson(json: string): ParsePatchResult {
+  let parsed: unknown;
   try {
-    const parsed: unknown = JSON.parse(text);
-    if (!parsed || typeof parsed !== 'object') return null;
-    const obj = parsed as Record<string, unknown>;
-    if (obj.patch) return validatePatch(obj.patch);
-    if (Array.isArray(obj.patches) && obj.patches[0]) return validatePatch(obj.patches[0]);
-    return validatePatch(parsed);
-  } catch {
-    return null;
+    parsed = JSON.parse(json);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Syntax error';
+    return { ok: false, error: `Invalid JSON: ${message}` };
   }
+
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return { ok: false, error: 'Patch JSON must be an object.' };
+  }
+
+  const obj = parsed as Record<string, unknown>;
+  const candidate =
+    obj.patch !== undefined
+      ? obj.patch
+      : Array.isArray(obj.patches)
+        ? obj.patches[0]
+        : parsed;
+
+  const valid = validatePatch(candidate);
+  if (!valid) {
+    return { ok: false, error: 'Invalid modwave JSON patch file.' };
+  }
+
+  return { ok: true, preset: valid };
 }

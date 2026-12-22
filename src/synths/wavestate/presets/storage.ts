@@ -21,6 +21,10 @@ export const STORAGE_KEY = 'wavestate_user_patches_v1';
 const FORMAT_TAG = 'korg-wavestate-web-patch';
 const FORMAT_VERSION = 1;
 
+export type ParsePatchResult =
+  | { readonly ok: true; readonly preset: Preset }
+  | { readonly ok: false; readonly error: string };
+
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
@@ -62,17 +66,23 @@ function sanitizeLayer(raw: unknown, fallbackInst: number): LayerConfig {
   return clampLayerConfig(partial, fallbackInst);
 }
 
-export function validatePresetObject(raw: unknown): Preset | null {
-  if (!isRecord(raw)) return null;
+function validatePresetResult(raw: unknown): ParsePatchResult {
+  if (!isRecord(raw)) {
+    return { ok: false, error: 'Patch JSON must be an object.' };
+  }
   const name = typeof raw.name === 'string' ? raw.name.trim().slice(0, 48) : '';
-  if (!name) return null;
+  if (!name) {
+    return { ok: false, error: 'Patch is missing a valid "name" string.' };
+  }
   const category = typeof raw.category === 'string' ? raw.category.trim().slice(0, 24) || 'User' : 'User';
   const description =
     typeof raw.description === 'string'
       ? raw.description.trim().slice(0, 180)
       : 'Custom user Wave Sequence performance.';
 
-  if (!isRecord(raw.params)) return null;
+  if (!isRecord(raw.params)) {
+    return { ok: false, error: 'Patch is missing a valid "params" object.' };
+  }
   const params: ParamState = createDefaultParams();
   for (const spec of PARAM_SPECS) {
     const val = raw.params[spec.id];
@@ -103,10 +113,15 @@ export function validatePresetObject(raw: unknown): Preset | null {
     ];
   }
 
-  return { name, category, description, params, lanes, layers };
+  return { ok: true, preset: { name, category, description, params, lanes, layers } };
 }
 
-export function loadUserPresets(): Preset[] {
+export function validatePresetObject(raw: unknown): Preset | null {
+  const result = validatePresetResult(raw);
+  return result.ok ? result.preset : null;
+}
+
+export function loadUserPatches(): Preset[] {
   try {
     if (typeof localStorage === 'undefined') return [];
     const text = localStorage.getItem(STORAGE_KEY);
@@ -124,7 +139,7 @@ export function loadUserPresets(): Preset[] {
   }
 }
 
-function writeUserPresets(list: readonly Preset[]): void {
+function writeUserPatches(list: readonly Preset[]): void {
   try {
     if (typeof localStorage === 'undefined') return;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
@@ -133,42 +148,42 @@ function writeUserPresets(list: readonly Preset[]): void {
   }
 }
 
-export function saveUserPreset(preset: Preset): Preset[] {
+export function saveUserPatch(patch: Preset): Preset[] {
   const safe = validatePresetObject({
-    name: preset.name,
-    category: preset.category || 'User',
-    description: preset.description,
-    params: { ...preset.params },
-    lanes: cloneLanes(preset.lanes),
-    layers: cloneLayers(preset.layers),
+    name: patch.name,
+    category: patch.category || 'User',
+    description: patch.description,
+    params: { ...patch.params },
+    lanes: cloneLanes(patch.lanes),
+    layers: cloneLayers(patch.layers),
   });
-  if (!safe) return loadUserPresets();
+  if (!safe) return loadUserPatches();
 
-  const existing = loadUserPresets().filter((p) => p.name.toLowerCase() !== safe.name.toLowerCase());
+  const existing = loadUserPatches().filter((p) => p.name.toLowerCase() !== safe.name.toLowerCase());
   const next = [...existing, safe];
-  writeUserPresets(next);
+  writeUserPatches(next);
   return next;
 }
 
-export function deleteUserPreset(name: string): Preset[] {
-  const target = name.trim().toLowerCase();
-  const next = loadUserPresets().filter((p) => p.name.toLowerCase() !== target);
-  writeUserPresets(next);
+export function deleteUserPatch(id: string): Preset[] {
+  const target = id.trim().toLowerCase();
+  const next = loadUserPatches().filter((p) => p.name.toLowerCase() !== target);
+  writeUserPatches(next);
   return next;
 }
 
-export function exportPresetJson(preset: Preset): string {
+export function serializePatch(patch: Preset): string {
   return JSON.stringify(
     {
       format: FORMAT_TAG,
       version: FORMAT_VERSION,
       patch: {
-        name: preset.name,
-        category: preset.category,
-        description: preset.description,
-        params: preset.params,
-        lanes: cloneLanes(preset.lanes),
-        layers: cloneLayers(preset.layers),
+        name: patch.name,
+        category: patch.category,
+        description: patch.description,
+        params: patch.params,
+        lanes: cloneLanes(patch.lanes),
+        layers: cloneLayers(patch.layers),
       },
     },
     null,
@@ -176,15 +191,19 @@ export function exportPresetJson(preset: Preset): string {
   );
 }
 
-export function importPresetJson(rawJson: string): Preset | null {
+export function parsePatchJson(json: string): ParsePatchResult {
+  let parsed: unknown;
   try {
-    const parsed: unknown = JSON.parse(rawJson);
-    if (!isRecord(parsed)) return null;
-    if (parsed.format === FORMAT_TAG && isRecord(parsed.patch)) {
-      return validatePresetObject(parsed.patch);
-    }
-    return validatePresetObject(parsed);
-  } catch {
-    return null;
+    parsed = JSON.parse(json);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Syntax error';
+    return { ok: false, error: `Invalid JSON: ${message}` };
   }
+  if (!isRecord(parsed)) {
+    return { ok: false, error: 'Patch JSON must be an object.' };
+  }
+  if (parsed.format === FORMAT_TAG && isRecord(parsed.patch)) {
+    return validatePresetResult(parsed.patch);
+  }
+  return validatePresetResult(parsed);
 }

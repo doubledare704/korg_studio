@@ -107,6 +107,10 @@
   transition: background-color var(--dur-fast) var(--ease-snappy), border-color var(--dur-fast) var(--ease-snappy);
 }
 
+.tb-btn[hidden] {
+  display: none;
+}
+
 .tb-btn:hover {
   background: var(--bg-control-hover);
   border-color: var(--border-strong);

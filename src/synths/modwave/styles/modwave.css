@@ -875,8 +875,9 @@
 .modwave-root .mw-wheel__input {
   writing-mode: vertical-lr;
   direction: rtl;
-  block-size: 102px;
-  inline-size: 24px;
+  /* Physical dimensions avoid axis inversion under vertical writing-mode */
+  width: 24px;
+  height: 102px;
   accent-color: var(--mw-accent);
   cursor: ns-resize;
 }

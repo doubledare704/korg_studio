@@ -3,15 +3,15 @@ import { describe, it } from 'node:test';
 
 import { Arpeggiator } from '../src/audio/arpeggiator.ts';
 import { MidiController } from '../src/audio/midi.ts';
-import { Arp2600Engine } from '../src/dsp/arp2600-engine.ts';
+import { Arp2600Engine } from '../src/synths/arp2600/dsp/arp2600-engine.ts';
 import { AdsrEnvelope, ArEnvelope } from '../src/dsp/envelopes.ts';
 import { ArpLadderFilter } from '../src/dsp/ladder-filter.ts';
 import { ArpNoiseGenerator } from '../src/dsp/noise.ts';
 import { ArpOscillator } from '../src/dsp/oscillator.ts';
 import { SpringReverbTank } from '../src/dsp/spring-reverb.ts';
-import { FACTORY_PRESETS } from '../src/presets/factory-presets.ts';
-import { parsePatchJson, serializePatch } from '../src/presets/storage.ts';
-import { createDefaultParams } from '../src/shared/params.ts';
+import { FACTORY_PRESETS } from '../src/synths/arp2600/presets/factory-presets.ts';
+import { parsePatchJson, serializePatch } from '../src/synths/arp2600/presets/storage.ts';
+import { createDefaultParams } from '../src/synths/arp2600/shared/params.ts';
 
 const SR = 48_000;
 

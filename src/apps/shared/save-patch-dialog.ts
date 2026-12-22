@@ -90,7 +90,6 @@ export function createSavePatchDialog(options: SavePatchDialogOptions): SavePatc
 
   const confirmBtn = el('button', confirmClass, 'Save Patch');
   confirmBtn.type = 'submit';
-  confirmBtn.setAttribute('aria-pressed', 'true');
 
   actions.append(cancelBtn, confirmBtn);
   form.append(title, nameLabel, nameInput, notesLabel, notesInput, actions);

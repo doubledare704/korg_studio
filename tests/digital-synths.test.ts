@@ -9,17 +9,17 @@ import { createModwaveBanks } from '../src/dsp/digital/wave-banks.ts';
 
 import { SynthEngine as Modwave, sampleMorphedWave } from '../src/synths/modwave/dsp/engine.ts';
 import { PRESETS as modwavePresets } from '../src/synths/modwave/presets/factory-presets.ts';
-import { exportPatchJson as exportModwave, importPatchJson as importModwave } from '../src/synths/modwave/presets/storage.ts';
+import { serializePatch as serializeModwave, parsePatchJson as parseModwave } from '../src/synths/modwave/presets/storage.ts';
 
 import { SynthEngine as Opsix } from '../src/synths/opsix/dsp/engine.ts';
 import { PRESETS as opsixPresets } from '../src/synths/opsix/presets/factory-presets.ts';
 import { ALGO_COUNT, OP_MODE_COUNT, OP_WAVE_COUNT, createDefaultOpConfig } from '../src/synths/opsix/shared/algorithms.ts';
-import { exportPatchJson as exportOpsix, importPatchJson as importOpsix } from '../src/synths/opsix/presets/storage.ts';
+import { serializePatch as serializeOpsix, parsePatchJson as parseOpsix } from '../src/synths/opsix/presets/storage.ts';
 
 import { SynthEngine as Wavestate } from '../src/synths/wavestate/dsp/engine.ts';
 import { PRESETS as wavestatePresets } from '../src/synths/wavestate/presets/factory-presets.ts';
 import { quantizeSemitoneToScale } from '../src/synths/wavestate/shared/scales.ts';
-import { exportPresetJson as exportWavestate, importPresetJson as importWavestate } from '../src/synths/wavestate/presets/storage.ts';
+import { serializePatch as serializeWavestate, parsePatchJson as parseWavestate } from '../src/synths/wavestate/presets/storage.ts';
 
 type RenderEngine = {
   noteOn(note: number, velocity: number): void;
@@ -152,9 +152,9 @@ describe('Korg modwave', () => {
       e.noteOff(67);
       render(e, 25);
 
-      const roundTripped = importModwave(exportModwave(p));
-      assert.ok(roundTripped !== null, `modwave preset "${p.name}" failed JSON round-trip`);
-      assert.equal(roundTripped.name, p.name);
+      const roundTripped = parseModwave(serializeModwave(p));
+      assert.equal(roundTripped.ok, true, `modwave preset "${p.name}" failed JSON round-trip`);
+      assert.equal(roundTripped.preset.name, p.name);
     }
   });
 
@@ -216,7 +216,7 @@ describe('Korg opsix', () => {
       e.noteOff(67);
       render(e, 25);
 
-      const exported = exportOpsix({
+      const exported = serializeOpsix({
         id: p.id,
         name: p.name,
         category: p.category,
@@ -225,11 +225,12 @@ describe('Korg opsix', () => {
         operators: p.operators,
         createdAt: 1,
       });
-      const restored = importOpsix(exported);
-      assert.equal(restored.name, p.name);
-      assert.equal(restored.operators.length, 6);
+      const restored = parseOpsix(exported);
+      assert.equal(restored.ok, true);
+      assert.equal(restored.preset.name, p.name);
+      assert.equal(restored.preset.operators.length, 6);
     }
-    assert.throws(() => importOpsix('{"name":"bad"}'));
+    assert.equal(parseOpsix('{"name":"bad"}').ok, false);
   });
 
   test('all 40 algorithms, 23 waveforms, and 6 operator modes work cleanly', () => {
@@ -287,11 +288,11 @@ describe('Korg wavestate', () => {
       e.noteOff(67);
       render(e, 25);
 
-      const roundTripped = importWavestate(exportWavestate(p));
-      assert.ok(roundTripped !== null, `wavestate preset "${p.name}" failed JSON round-trip`);
-      assert.equal(roundTripped.name, p.name);
+      const roundTripped = parseWavestate(serializeWavestate(p));
+      assert.equal(roundTripped.ok, true, `wavestate preset "${p.name}" failed JSON round-trip`);
+      assert.equal(roundTripped.preset.name, p.name);
     }
-    assert.equal(importWavestate('{"name":"missing-lanes"}'), null);
+    assert.equal(parseWavestate('{"name":"missing-lanes"}').ok, false);
   });
 
   test('polyrhythmic 6-lane engine evolves, vector curves differ, and scale quantizes', () => {

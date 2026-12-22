@@ -1,31 +1,31 @@
-import '../styles/themes.css';
-import '../styles/controls.css';
-import '../styles/layout.css';
+import '../synths/arp2600/styles/themes.css';
+import '../synths/arp2600/styles/controls.css';
+import '../synths/arp2600/styles/layout.css';
 
-import { Arp2600AudioEngine } from '../audio/audio-engine.ts';
+import { Arp2600AudioEngine } from '../synths/arp2600/audio/audio-engine.ts';
 import { MidiController, midiNormToBpm } from '../audio/midi.ts';
 import { MidiSectionPager, mapMidiNormToSpec } from '../audio/midi-pager.ts';
-import { ARP2600_MIDI_PAGES } from '../shared/midi-pages.ts';
-import { FACTORY_PRESETS, type ArpPreset } from '../presets/factory-presets.ts';
+import { ARP2600_MIDI_PAGES } from '../synths/arp2600/shared/midi-pages.ts';
+import { FACTORY_PRESETS, type ArpPreset } from '../synths/arp2600/presets/factory-presets.ts';
 import {
   deleteUserPatch,
   loadUserPatches,
   parsePatchJson,
   saveUserPatch,
   serializePatch,
-} from '../presets/storage.ts';
+} from '../synths/arp2600/presets/storage.ts';
 import {
   PARAM_BY_ID,
   createDefaultParams,
   type ParamId,
   type ParamState,
-} from '../shared/params.ts';
-import { CABLE_COLORS, type PatchCable } from '../shared/patch-spec.ts';
-import { createDocsDialog } from '../ui/docs-dialog.ts';
-import { KeyboardUI } from '../ui/keyboard-ui.ts';
-import { buildSynthPanel } from '../ui/panel-layout.ts';
-import { PatchOverlay } from '../ui/patch-overlay.ts';
-import { ScopeCanvas } from '../ui/scope-canvas.ts';
+} from '../synths/arp2600/shared/params.ts';
+import { CABLE_COLORS, type PatchCable } from '../synths/arp2600/shared/patch-spec.ts';
+import { createDocsDialog } from '../synths/arp2600/ui/docs-dialog.ts';
+import { KeyboardUI } from '../synths/arp2600/ui/keyboard-ui.ts';
+import { buildSynthPanel } from '../synths/arp2600/ui/panel-layout.ts';
+import { PatchOverlay } from '../synths/arp2600/ui/patch-overlay.ts';
+import { ScopeCanvas } from '../synths/arp2600/ui/scope-canvas.ts';
 import { createCableSwatches } from './shared/cable-swatches.ts';
 import { createMidiPageHighlighter } from './shared/midi-page-ui.ts';
 import { createNoteRouter } from './shared/note-router.ts';

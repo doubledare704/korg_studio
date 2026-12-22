@@ -23,46 +23,59 @@ npm run preview    # Preview dist/ locally
 
 ## 2. Project Navigation
 
-The ARP 2600 was built first at the root of `src/`. Every **new** synth lives self-contained under `src/synths/<synth-id>/` (see `src/synths/ms20/` as the canonical template).
+All 6 synthesizers (`arp2600`, `arp2600m`, `ms20`, `modwave`, `opsix`, `wavestate`) follow the same self-contained layout under `src/synths/<synth-id>/` with a matching mountable orchestrator in `src/apps/<synth-id>-app.ts`. Root `src/` holds only genuinely shared studio utilities.
 
 ```text
 src/
-  main.ts                        # Hash-routed studio hub (#/) & dedicated synth pages (#/<id>)
-  styles/studio-switcher.css     # Landing page hub & studio host styles
+  main.ts                        # Hash-routed studio hub (#/), MIDI monitor (#/midi) & synth pages (#/<id>)
+  styles/
+    studio-switcher.css          # Landing page hub, .studio-host & global .visually-hidden
+    midi-monitor.css             # Studio MIDI bar & monitor drawer/page styles
+  ui/midi-monitor.ts             # Persistent Studio MIDI bar, floating drawer & #/midi view
   apps/
     types.ts                     # MountedSynth { dispose(): void } interface
-    shared/                      # Reusable helpers (studio-utils, note-router, preset-controller, save-patch-dialog, cable-swatches)
-    arp2600-app.ts               # Mountable ARP 2600 app wrapper
-    ms20-app.ts                  # Mountable MS-20 app wrapper
+    shared/                      # Reused ONLY by *-app.ts / main.ts (studio-utils, note-router, preset-controller, save-patch-dialog, cable-swatches, midi-page-ui)
+    arp2600-app.ts               # Mountable orchestrators (1 per synth)
+    arp2600m-app.ts
+    ms20-app.ts
+    modwave-app.ts
+    opsix-app.ts
+    wavestate-app.ts
 
-  # --- Shared utilities reused across synths ---
+  # --- Shared utilities reused across multiple synths ---
+  shared/messages.ts             # Shared ArpMode union
+  shared/arp-scales.ts           # Shared ARP 2600 / 2600 M scaling curves
   audio/arpeggiator.ts           # Modeled arpeggiator (off | up | down | updown | random, BPM, latch)
-  audio/midi.ts                  # Web MIDI API wrapper (hot-plug, running status, pitch bend, mod, sustain)
-  dsp/oscillator.ts              # Pure PolyBLEP/PolyBLAMP oscillator (saw, square, pulse PWM, tri, sine, sync)
+  audio/midi.ts                  # Web MIDI API wrapper (multi-listener, full packet parser, CC 21 tempo, onControlChange)
+  audio/midi-pager.ts            # Reusable CC 22–28 knob & CC 104–107 2D section pager
+  audio/midi-monitor-store.ts    # Pure MIDI log/discovery state store & JSON/text exporters
+  dsp/oscillator.ts              # Pure PolyBLEP/PolyBLAMP oscillator
   dsp/noise.ts                   # Pure PRNG noise generator (Low Freq -> Pink -> White)
+  dsp/ladder-filter.ts           # Shared ARP 2600 / 2600 M 4012/4072 ZDF ladder filter
+  dsp/envelopes.ts               # Shared ARP 2600 / 2600 M ADSR & AR envelopes
+  dsp/spring-reverb.ts           # Shared ARP 2600 / 2600 M spring reverb tank
+  dsp/digital/                   # Shared digital synth modules (envelope, lfo, multimode-filter, stereo-fx, wave-banks)
 
-  # --- Korg ARP 2600 (original root layout) ---
-  shared/                        # params.ts, scales.ts, patch-spec.ts, messages.ts
-  dsp/                           # ladder-filter.ts, envelopes.ts, spring-reverb.ts, arp2600-engine.ts, worklet-entry.ts
-  audio/audio-engine.ts          # AudioContext / 'arp2600-processor' loader, mic input, analysers
-  presets/                       # factory-presets.ts (12 Patch Book patches), storage.ts
-  ui/                            # slider-control.ts, patch-overlay.ts, panel-layout.ts, keyboard-ui.ts, scope-canvas.ts, docs-dialog.ts
-  styles/                        # themes.css (classic/grey/blue), controls.css, layout.css
-
-  # --- Template for every new synth: Korg MS-20 ---
-  synths/ms20/
-    shared/                      # params.ts, scales.ts, patch-spec.ts, messages.ts
-    dsp/                         # sallen-key-filter.ts, envelopes.ts, esp.ts, ms20-engine.ts, worklet-entry.ts
-    audio/audio-engine.ts        # AudioContext / 'ms20-processor' loader, mic input, analysers
-    presets/                     # factory-presets.ts (12 Setting Sheet patches), storage.ts
-    ui/                          # knob-control.ts, patch-overlay.ts, panel-layout.ts, keyboard-ui.ts, docs-dialog.ts
-    styles/ms20.css              # Strictly scoped under .ms20-root + data-ms20-theme
+  # --- Unified self-contained synth layout (all 6 synths) ---
+  synths/<id>/
+    shared/                      # params.ts, scales.ts, messages.ts, midi-pages.ts (+ patch-spec.ts, algorithms.ts)
+    dsp/                         # <id> DSP engine + worklet-entry.ts
+    audio/audio-engine.ts        # AudioContext / '<id>-processor' loader, analysers, telemetry
+    presets/                     # factory-presets.ts, storage.ts (loadUserPatches, saveUserPatch, deleteUserPatch, serializePatch, parsePatchJson)
+    ui/                          # controls.ts (or knob-control.ts), panel-layout.ts, keyboard-ui.ts, docs-dialog.ts
+                                 # Optional: patch-overlay.ts, scope-bar.ts/scope-canvas.ts, kaoss-motion.ts, operator-editor.ts, wave-seq-editor.ts
+    styles/                      # Scoped stylesheet(s) (.<id>-root + themes)
 
 tests/
   dsp.test.ts                    # ARP 2600 DSP, all 12 presets, storage, arp & MIDI tests
+  arp2600m.test.ts               # ARP 2600 M DSP, all 12 presets & storage tests
   ms20.test.ts                   # MS-20 DSP, all 12 presets & storage tests
+  digital-synths.test.ts         # modwave, opsix & wavestate DSP, presets & storage tests
+  midi.test.ts                   # MIDI parser, coexistence, monitor store & 6-synth pager coverage tests
 ```
 
+> **Dependency rule:** `src/apps/<id>-app.ts` imports from `src/apps/shared/*`, `src/audio/*`, and `src/synths/<id>/*`. Files inside `src/synths/<id>/` must never import upward from `src/apps/shared/`.
+>
 > **Note:** Sibling folders outside `korg_studio/` (e.g., `../moog_matriarch/`) are separate projects. Do not modify them unless explicitly asked.
 
 ---
@@ -93,6 +106,7 @@ When adding a new synth `<id>` (e.g., `ms20`, `polysix`, `odyssey`), every resea
 | Every knob, slider, switch, range, default | `src/synths/<id>/shared/params.ts` | Single source of truth: `<ID>_PARAM_SPECS`, `<Id>ParamId`, `<Id>ParamState`, `PARAM_INDEX`, `PARAM_BY_ID`, defaults & clamping |
 | Pitch, cutoff, time, LFO, FM curves & UI units | `src/synths/<id>/shared/scales.ts` | Exponential/linear mapping helpers + `format*ParamValue()` used identically by DSP and UI readouts |
 | Every patch jack, direction & normalled source | `src/synths/<id>/shared/patch-spec.ts` | `<ID>_JACK_SPECS`, `normalledFrom` silkscreen metadata, cable palette, `normalize*CableEndpoints()` |
+| Spatial MIDI knob pages (CC 22–28, CC 104–107) | `src/synths/<id>/shared/midi-pages.ts` | `<ID>_MIDI_PAGES` mapping continuous range controls only (1–7 per page, anchored by visual row/col) |
 | Telemetry LEDs/meters & worklet commands | `src/synths/<id>/shared/messages.ts` | Typed `MainToWorkletMessage` and `WorkletToMainMessage` (`TelemetryFrame`) |
 | Oscillators & noise | Reuse `src/dsp/oscillator.ts` & `src/dsp/noise.ts` | Extend/add new files under `src/synths/<id>/dsp/` only for synth-specific behavior |
 | Filter revisions & analog nonlinearities | `src/synths/<id>/dsp/<topology>-filter.ts` | 2× oversampled ZDF/TPT filter implementing each hardware revision with NaN/Inf recovery & self-oscillation seed |
@@ -102,14 +116,14 @@ When adding a new synth `<id>` (e.g., `ms20`, `polysix`, `odyssey`), every resea
 | AudioWorklet processor registration | `src/synths/<id>/dsp/worklet-entry.ts` | Thin wrapper registering `'<id>-processor'`, handling messages, routing mic input 0 → stereo output 0, ~25 Hz telemetry |
 | Main-thread Web Audio loader & analysers | `src/synths/<id>/audio/audio-engine.ts` | Imports `../dsp/worklet-entry.ts?worker&url`, connects `ChannelSplitterNode` + `AnalyserNode`, mic `getUserMedia`, telemetry pub/sub |
 | Patch Book / Setting Sheet presets | `src/synths/<id>/presets/factory-presets.ts` | 12 musically tuned presets with inverse-scale helpers, unique cable IDs, valid normalized jack pairs, descriptions & tips |
-| Persistence & JSON import/export | `src/synths/<id>/presets/storage.ts` | Versioned `localStorage` key (`<id>_user_patches_v1`) + strict schema validation for params, jacks, colors, and cable normalization |
+| Persistence & JSON import/export | `src/synths/<id>/presets/storage.ts` | Versioned `localStorage` key (`<id>_user_patches_v1`) exporting `loadUserPatches`, `saveUserPatch`, `deleteUserPatch`, `serializePatch`, `parsePatchJson` |
 | Themes, hardware layout & control styling | `src/synths/<id>/styles/<id>.css` | All selectors & `--<id>-*` tokens strictly scoped under `.<id>-root` and `data-<id>-theme` |
 | Hardware controls (faders, knobs, switches, jacks) | `src/synths/<id>/ui/<control>.ts` | Native `<input type="range">` wrappers with `<label for>`, `<output for>`, `aria-valuetext`, dblclick reset |
 | Interactive patch cable layer | `src/synths/<id>/ui/patch-overlay.ts` | SVG catenary Bezier cables, drag + click-to-patch, `Escape` cancel, unplug, `data-patched`, `ResizeObserver`, `aria-live` |
 | Front panel faceplate & live LEDs | `src/synths/<id>/ui/panel-layout.ts` | Renders every non-`kbd*` param and every jack with schematic flow lines, normalled labels, and `updateTelemetry()` |
 | Companion keyboard & performance controls | `src/synths/<id>/ui/keyboard-ui.ts` | Key range matching hardware, wheels/buttons, QWERTY bindings (guarded against inputs/dialogs), shared arp/MIDI hooks |
 | Reference manual & normalled jack map | `src/synths/<id>/ui/docs-dialog.ts` | Native `<dialog closedby="any">` mounted **inside** `.<id>-root` so it inherits scoped theme styles |
-| Mount/unmount lifecycle adapter | `src/apps/<id>-app.ts` | Exports `mount<Id>(container): MountedSynth`; reuses `src/audio/arpeggiator.ts` & `src/audio/midi.ts`; disposes everything cleanly |
+| Mount/unmount lifecycle adapter | `src/apps/<id>-app.ts` | Exports `mount<Id>(container): MountedSynth`; reuses `src/apps/shared/*` (`createPresetController`, `createNoteRouter`, `createMidiPageHighlighter`, `createAnnouncer`) & `src/audio/*`; disposes everything cleanly |
 | Landing hub registration | `src/main.ts` | Add entry to `SYNTHS` array (`id`, `label`, `tag`, `subtitle`, `accent`, `title`, `mount`) |
 | Automated DSP, preset & storage tests | `tests/<id>.test.ts` | Unit tests for DSP physics/revisions, **every factory preset rendered end-to-end**, and JSON round-trip validation |
 

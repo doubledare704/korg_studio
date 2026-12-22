@@ -19,8 +19,8 @@ import {
   formatMidiPageCcRange,
   mapMidiNormToSpec,
 } from '../src/audio/midi-pager.ts';
-import { PARAM_BY_ID, PARAM_SPECS } from '../src/shared/params.ts';
-import { ARP2600_MIDI_PAGES } from '../src/shared/midi-pages.ts';
+import { PARAM_BY_ID, PARAM_SPECS } from '../src/synths/arp2600/shared/params.ts';
+import { ARP2600_MIDI_PAGES } from '../src/synths/arp2600/shared/midi-pages.ts';
 import {
   ARP2600M_PARAM_SPECS,
   PARAM_BY_ID as M2600_PARAM_BY_ID,

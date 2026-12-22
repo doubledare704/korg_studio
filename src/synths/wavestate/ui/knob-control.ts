@@ -7,6 +7,17 @@ export interface KnobHandle {
   refreshReadout: () => void;
 }
 
+export function makeEl<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className?: string,
+  text?: string,
+): HTMLElementTagNameMap[K] {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+
 function clampAndStep(value: number, min: number, max: number, step: number, fallback: number): number {
   const clamped = Math.max(min, Math.min(max, Number.isFinite(value) ? value : fallback));
   if (step <= 0) return clamped;

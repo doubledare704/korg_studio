@@ -18,10 +18,15 @@ export interface StoredOpsixPatch {
   name: string;
   category: string;
   description: string;
+  patchTip?: string;
   params: ParamState;
   operators: [OpConfig, OpConfig, OpConfig, OpConfig, OpConfig, OpConfig];
   createdAt: number;
 }
+
+export type OpsixParsePatchResult =
+  | { readonly ok: true; readonly preset: StoredOpsixPatch }
+  | { readonly ok: false; readonly error: string };
 
 interface PatchPayloadV1 {
   format: 'korg-opsix-web-patch';
@@ -31,6 +36,17 @@ interface PatchPayloadV1 {
 
 function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+function getSafeStorage(): Storage | null {
+  try {
+    if (typeof globalThis === 'undefined' || !('localStorage' in globalThis)) {
+      return null;
+    }
+    return globalThis.localStorage;
+  } catch {
+    return null;
+  }
 }
 
 function validatePatch(raw: unknown): StoredOpsixPatch | null {
@@ -59,7 +75,7 @@ function validatePatch(raw: unknown): StoredOpsixPatch | null {
       ? raw.id.trim()
       : `user-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
-  return {
+  const patch: StoredOpsixPatch = {
     id,
     name: raw.name.trim().slice(0, 64),
     category: typeof raw.category === 'string' && raw.category.trim() ? raw.category.trim().slice(0, 32) : 'User',
@@ -68,11 +84,19 @@ function validatePatch(raw: unknown): StoredOpsixPatch | null {
     operators: operators as [OpConfig, OpConfig, OpConfig, OpConfig, OpConfig, OpConfig],
     createdAt: typeof raw.createdAt === 'number' && Number.isFinite(raw.createdAt) ? raw.createdAt : Date.now(),
   };
+
+  if (typeof raw.patchTip === 'string' && raw.patchTip.trim()) {
+    patch.patchTip = raw.patchTip.trim().slice(0, 400);
+  }
+
+  return patch;
 }
 
 export function loadUserPatches(): StoredOpsixPatch[] {
+  const storage = getSafeStorage();
+  if (!storage) return [];
   try {
-    const raw = localStorage.getItem(OPSIX_STORAGE_KEY);
+    const raw = storage.getItem(OPSIX_STORAGE_KEY);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -88,14 +112,16 @@ export function loadUserPatches(): StoredOpsixPatch[] {
 }
 
 function writeUserPatches(patches: readonly StoredOpsixPatch[]): void {
+  const storage = getSafeStorage();
+  if (!storage) return;
   try {
-    localStorage.setItem(OPSIX_STORAGE_KEY, JSON.stringify(patches));
+    storage.setItem(OPSIX_STORAGE_KEY, JSON.stringify(patches));
   } catch {
     // Ignore storage quota or private mode failures
   }
 }
 
-export function saveUserPatch(patch: Omit<StoredOpsixPatch, 'id' | 'createdAt'> & { id?: string }): StoredOpsixPatch {
+export function saveUserPatch(patch: StoredOpsixPatch): StoredOpsixPatch[] {
   const existing = loadUserPatches();
   const id = patch.id?.trim() || `opsix-user-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
   const normalized = validatePatch({
@@ -103,15 +129,12 @@ export function saveUserPatch(patch: Omit<StoredOpsixPatch, 'id' | 'createdAt'> 
     id,
     createdAt: Date.now(),
   });
-  if (!normalized) {
-    throw new Error('Invalid opsix patch data.');
-  }
-  const idx = existing.findIndex((p) => p.id === normalized.id);
-  const next = [...existing];
-  if (idx >= 0) next[idx] = normalized;
-  else next.push(normalized);
+  const entry = normalized ?? patch;
+  const idx = existing.findIndex((p) => p.id === entry.id);
+  const next =
+    idx >= 0 ? [...existing.slice(0, idx), entry, ...existing.slice(idx + 1)] : [...existing, entry];
   writeUserPatches(next);
-  return normalized;
+  return next;
 }
 
 export function deleteUserPatch(id: string): StoredOpsixPatch[] {
@@ -120,7 +143,7 @@ export function deleteUserPatch(id: string): StoredOpsixPatch[] {
   return next;
 }
 
-export function exportPatchJson(patch: StoredOpsixPatch): string {
+export function serializePatch(patch: StoredOpsixPatch): string {
   const payload: PatchPayloadV1 = {
     format: 'korg-opsix-web-patch',
     version: 1,
@@ -129,15 +152,15 @@ export function exportPatchJson(patch: StoredOpsixPatch): string {
   return JSON.stringify(payload, null, 2);
 }
 
-export function importPatchJson(rawText: string): StoredOpsixPatch {
+export function parsePatchJson(rawText: string): OpsixParsePatchResult {
   let parsed: unknown;
   try {
     parsed = JSON.parse(rawText);
   } catch {
-    throw new Error('File is not valid JSON.');
+    return { ok: false, error: 'File is not valid JSON.' };
   }
   if (!isObject(parsed)) {
-    throw new Error('Expected a JSON object containing an opsix patch.');
+    return { ok: false, error: 'Expected a JSON object containing an opsix patch.' };
   }
   const candidate =
     parsed.format === 'korg-opsix-web-patch' && parsed.version === 1 && isObject(parsed.patch)
@@ -145,11 +168,17 @@ export function importPatchJson(rawText: string): StoredOpsixPatch {
       : parsed;
   const valid = validatePatch(candidate);
   if (!valid) {
-    throw new Error('Patch JSON must include a name, params object, and all 6 operator objects.');
+    return {
+      ok: false,
+      error: 'Patch JSON must include a name, params object, and all 6 operator objects.',
+    };
   }
   return {
-    ...valid,
-    id: `opsix-imp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    createdAt: Date.now(),
+    ok: true,
+    preset: {
+      ...valid,
+      id: `opsix-imp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      createdAt: Date.now(),
+    },
   };
 }

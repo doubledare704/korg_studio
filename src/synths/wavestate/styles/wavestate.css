@@ -1303,8 +1303,9 @@
 .wavestate-root .ws-wheel__input {
   writing-mode: vertical-lr;
   direction: rtl;
-  inline-size: 24px;
-  block-size: 112px;
+  /* Physical dimensions avoid axis inversion under vertical writing-mode */
+  width: 24px;
+  height: 112px;
   accent-color: var(--ws-blue);
   cursor: ns-resize;
 }
@@ -1503,8 +1504,8 @@
   .wavestate-root .ws-wheel__input {
     writing-mode: horizontal-tb;
     direction: ltr;
-    inline-size: 110px;
-    block-size: 24px;
+    width: 110px;
+    height: 24px;
   }
 }
 

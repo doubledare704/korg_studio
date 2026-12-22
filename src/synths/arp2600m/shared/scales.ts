@@ -18,7 +18,7 @@ import {
   vcoPulseWidth,
   vcfBaseFreq,
   vcfResonanceK,
-} from '../../../shared/scales.ts';
+} from '../../../shared/arp-scales.ts';
 
 export {
   ONE_VOLT_PER_OCT,

@@ -6,7 +6,7 @@ export interface BasePreset {
   readonly name: string;
   readonly category: string;
   readonly description: string;
-  readonly patchTip: string;
+  readonly patchTip?: string;
 }
 
 export type ParsePatchResult<TPreset> =
@@ -144,7 +144,9 @@ export function createPresetController<TPreset extends BasePreset>(
     config.onApplyPreset(preset);
     catBadge.textContent = preset.category;
     descEl.textContent = `${preset.name} — ${preset.description}`;
-    tipEl.textContent = `TIP: ${preset.patchTip}`;
+    const tip = preset.patchTip?.trim() ?? '';
+    tipEl.textContent = tip ? `TIP: ${tip}` : '';
+    tipEl.hidden = !tip;
     select.value = preset.id;
     deleteBtn.hidden = !userPatches.some((p) => p.id === preset.id);
     config.onAnnounce(`Loaded patch ${preset.name}`);
@@ -233,6 +235,7 @@ export function createPresetController<TPreset extends BasePreset>(
       if (!parsed.ok) {
         config.onAnnounce(`Import failed: ${parsed.error}`);
         tipEl.textContent = `IMPORT ERROR: ${parsed.error}`;
+        tipEl.hidden = false;
         return;
       }
       userPatches = config.saveUserPatch(parsed.preset);

@@ -598,7 +598,7 @@ export class StudioMidiMonitor {
     root.append(header, portsStrip, toolbar, body);
 
     const discRows = new Map<string, DiscoveredRowRefs>();
-    let lastPortOptionsKey = '';
+    let lastPortOptionsKey: string | null = null;
     let lastFlashCleanup: number | null = null;
 
     const createDiscoveredRow = (control: DiscoveredMidiControl): DiscoveredRowRefs => {

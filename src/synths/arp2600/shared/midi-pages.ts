@@ -1,4 +1,4 @@
-import type { MidiPageDef } from '../audio/midi-pager.ts';
+import type { MidiPageDef } from '../../../audio/midi-pager.ts';
 import type { ParamId } from './params.ts';
 
 /**

@@ -32,11 +32,11 @@ import {
   vcfResonanceK,
 } from '../shared/scales.ts';
 import type { TelemetryFrame } from '../shared/messages.ts';
-import { ArpOscillator } from './oscillator.ts';
-import { ArpLadderFilter } from './ladder-filter.ts';
-import { AdsrEnvelope, ArEnvelope } from './envelopes.ts';
-import { ArpNoiseGenerator } from './noise.ts';
-import { SpringReverbTank } from './spring-reverb.ts';
+import { ArpOscillator } from '../../../dsp/oscillator.ts';
+import { ArpLadderFilter } from '../../../dsp/ladder-filter.ts';
+import { AdsrEnvelope, ArEnvelope } from '../../../dsp/envelopes.ts';
+import { ArpNoiseGenerator } from '../../../dsp/noise.ts';
+import { SpringReverbTank } from '../../../dsp/spring-reverb.ts';
 
 const TWO_PI = Math.PI * 2;
 const MAX_HELD_NOTES = 16;
